@@ -82,7 +82,7 @@ export function EcommerceCorePage() {
                     </div>
                     <div>
                       <h4 className="font-bold text-white text-sm">Sistema de Reseñas y Calificaciones</h4>
-                      <p className="text-sm text-white/60">Los clientes pueden dejar comentarios e idicadores de estrellas (1 a 5) en cada producto.</p>
+                      <p className="text-sm text-white/60">Los clientes pueden dejar comentarios e indicadores de estrellas (1 a 5) en cada producto.</p>
                     </div>
                     <div>
                       <h4 className="font-bold text-white text-sm">Lista de Deseos (Wishlist)</h4>

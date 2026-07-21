@@ -26,10 +26,8 @@ export function HomePage() {
     </div>
   );
 
-  const posProduct = currentProducts.find((p) => p.name.toLowerCase().includes('pos')) || currentProducts[0];
-  const ecommProduct = currentProducts.find((p) => p.name.toLowerCase().includes('e-comm') || p.name.toLowerCase().includes('ecommerce') || p.name.toLowerCase().includes('commerce')) || currentProducts[1];
-  
-  const displayProducts = [posProduct, ecommProduct].filter(Boolean);
+  const ecommProduct = currentProducts.find((p) => p.name.toLowerCase().includes('e-comm') || p.name.toLowerCase().includes('ecommerce') || p.name.toLowerCase().includes('commerce')) || currentProducts[0];
+  const displayProducts = [ecommProduct].filter(Boolean);
 
   return (
     <>
@@ -57,12 +55,12 @@ export function HomePage() {
             {isProductsLoading ? (
               <div className="py-20 text-center text-white/50 font-mono text-sm">Obteniendo módulos...</div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+              <div className="grid grid-cols-1 gap-8 max-w-2xl mx-auto">
                 {displayProducts.map((p, idx) => (
                   <div key={p.id} className="flex flex-col">
                     <div className="mb-4 text-center">
                       <span className="text-lg font-bold tracking-tight text-white/80">
-                        {idx === 0 ? 'Módulo Core 1 (POS)' : 'Módulo Core 2 (E-comm)'}
+                        {'Módulo Core 1 (E-comm)'}
                       </span>
                     </div>
                     <SoftwareCard product={p} customLink={(p.name.toLowerCase().includes('e-commerce core') || p.name.toLowerCase().includes('ecommerce')) ? '/soluciones/ecommerce-core' : undefined} />
@@ -83,7 +81,7 @@ export function HomePage() {
           <div className="relative z-10">
             <h2 className="text-xl md:text-2xl font-bold tracking-tight text-white/60 mb-2">Pilar Técnico</h2>
             <p className="text-2xl md:text-3xl text-white font-medium max-w-2xl mx-auto">
-              Arquitectura limpia / Cero ORMs lentos
+              Carga Ultrarrápida y Cero Lags / Rendimiento Nativo Sin Sobrecarga
             </p>
           </div>
         </div>
@@ -194,7 +192,7 @@ export const SoftwareCard: React.FC<{ product: any, customLink?: string }> = ({ 
         
         <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/10">
           <div className="font-mono text-white">
-            <span className="text-white/50 text-xs mr-1">$</span>
+            <span className="text-white/50 text-xs mr-1">Desde $</span>
             {Number(product.price).toFixed(2)}
           </div>
           

@@ -1026,25 +1026,14 @@ app.post('/api/admin/orders/:id/refund', requireAuth(), async (req: any, res) =>
           id: 'ecommerce-core',
           name: 'E-Commerce Core',
           description: 'Este e-commerce no es solo un template visual, es una aplicación Full-Stack con un frontend interactivo en React, un backend en Express listo para procesar pagos y correos de forma segura, y una base de datos relacional robusta en PostgreSQL (Supabase).\n\nEl flujo abarca desde que un usuario entra como invitado, filtra productos, los añade a un carrito temporal o persistente, se registra, realiza el pago real mediante Stripe, hasta que el administrador gestiona la orden y despacha el paquete. Todo automatizado y sincronizado.',
-          price: 499.00,
+          price: 850.00,
           stock: 999,
           status: 'active',
           category: 'Módulo Core',
           brand: 'Solidbit',
-          images: ['https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80']
+          images: ['https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80']
         };
-        const dummyPOS = {
-          id: 'pos-core',
-          name: 'POS Core',
-          description: 'Punto de Venta local sincronizado en la nube.',
-          price: 299.00,
-          stock: 999,
-          status: 'active',
-          category: 'Módulo Core',
-          brand: 'Solidbit',
-          images: ['https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&q=80']
-        };
-        return res.json({ data: [dummyPOS, dummyECommerce], total: 2, page: 1, pageSize: 20 });
+        return res.json({ data: [dummyECommerce], total: 1, page: 1, pageSize: 20 });
       }
       if (storeError || !store) return res.status(404).json({ error: 'Store not found' });
   
