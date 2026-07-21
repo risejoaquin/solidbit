@@ -85,39 +85,49 @@ export const AuthModalProvider = ({ children }: { children?: React.ReactNode }) 
     <>
       {children}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-md relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="bg-[#0a0a0a] border border-white/10 p-8 rounded-xl shadow-2xl w-full max-w-md relative text-[#ededed]">
             <button 
               onClick={() => setIsOpen(false)}
-              className="absolute top-4 right-4 text-gray-500 hover:text-black font-bold"
+              className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
             >
               ✕
             </button>
-            <h2 className="text-2xl font-bold mb-6 text-center">
+            
+            <div className="flex justify-center mb-6">
+              <img src="/solidbitlogoblack.png" alt="Solidbit Logo" className="h-8 object-contain" />
+            </div>
+
+            <h2 className="text-2xl font-bold tracking-tight mb-2 text-center text-white">
               {mode === 'signin' ? 'Iniciar Sesión' : mode === 'signup' ? 'Crear Cuenta' : 'Recuperar Contraseña'}
             </h2>
+            <p className="text-center text-white/50 text-sm mb-6 font-light">
+              {mode === 'signin' ? 'Accede a tu panel de control y recursos.' : mode === 'signup' ? 'Únete a nuestra plataforma de infraestructura.' : 'Ingresa tu correo para recuperar el acceso.'}
+            </p>
             
-            {error && <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 text-sm">{error}</div>}
+            {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded mb-4 text-sm font-mono">{error}</div>}
             
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'signup' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label>
+                  <label className="block text-xs font-mono text-white/50 mb-1 uppercase tracking-wider">Nombre Completo</label>
                   <input 
                     type="text" 
                     required 
-                    className="w-full border border-gray-300 rounded px-3 py-2"
+                    className="w-full bg-[#111] border border-white/10 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/30 transition-all placeholder:text-white/20"
+                    placeholder="Ingresa tu nombre completo"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                   />
                 </div>
               )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
+                <label className="block text-xs font-mono text-white/50 mb-1 uppercase tracking-wider">Correo Electrónico</label>
                 <input 
                   type="email" 
                   required 
-                  className="w-full border border-gray-300 rounded px-3 py-2"
+                  className="w-full bg-[#111] border border-white/10 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/30 transition-all placeholder:text-white/20"
+                  placeholder="nombre@empresa.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -125,12 +135,12 @@ export const AuthModalProvider = ({ children }: { children?: React.ReactNode }) 
               {mode !== 'forgot-password' && (
                 <div>
                   <div className="flex justify-between items-center mb-1">
-                    <label className="block text-sm font-medium text-gray-700">Contraseña</label>
+                    <label className="block text-xs font-mono text-white/50 uppercase tracking-wider">Contraseña</label>
                     {mode === 'signin' && (
                       <button 
                         type="button" 
                         onClick={() => { setMode('forgot-password'); setError(''); }} 
-                        className="text-xs text-[var(--color-primary)] hover:underline"
+                        className="text-xs text-white/50 hover:text-white transition-colors"
                       >
                         ¿Olvidaste tu contraseña?
                       </button>
@@ -139,7 +149,8 @@ export const AuthModalProvider = ({ children }: { children?: React.ReactNode }) 
                   <input 
                     type="password" 
                     required 
-                    className="w-full border border-gray-300 rounded px-3 py-2"
+                    className="w-full bg-[#111] border border-white/10 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/30 transition-all placeholder:text-white/20"
+                    placeholder="••••••••"
                     value={password}
                     onChange={(e) => setContraseña(e.target.value)}
                   />
@@ -148,19 +159,19 @@ export const AuthModalProvider = ({ children }: { children?: React.ReactNode }) 
               <button 
                 type="submit" 
                 disabled={loading}
-                className="w-full bg-[var(--color-primary)] text-white font-medium py-2 rounded hover:bg-[#5a5f4d] disabled:opacity-50 transition-colors"
+                className="w-full bg-white text-black font-medium py-3 rounded-lg hover:bg-white/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors mt-2"
               >
-                {loading ? 'Cargando...' : (mode === 'signin' ? 'Iniciar Sesión' : mode === 'signup' ? 'Crear Cuenta' : 'Enviar Enlace')}
+                {loading ? 'Procesando...' : (mode === 'signin' ? 'Iniciar Sesión' : mode === 'signup' ? 'Crear Cuenta' : 'Enviar Enlace')}
               </button>
             </form>
-
-            <div className="mt-4 text-center text-sm">
+            
+            <div className="mt-6 text-center text-sm text-white/50">
               {mode === 'signin' ? (
-                <p>¿No tienes una cuenta? <button onClick={() => { setMode('signup'); setError(''); }} className="text-[var(--color-primary)] font-semibold hover:underline">Regístrate</button></p>
+                <p>¿No tienes una cuenta? <button onClick={() => { setMode('signup'); setError(''); }} className="text-white hover:underline transition-all">Regístrate</button></p>
               ) : mode === 'signup' ? (
-                <p>¿Ya tienes una cuenta? <button onClick={() => { setMode('signin'); setError(''); }} className="text-[var(--color-primary)] font-semibold hover:underline">Inicia sesión</button></p>
+                <p>¿Ya tienes una cuenta? <button onClick={() => { setMode('signin'); setError(''); }} className="text-white hover:underline transition-all">Inicia sesión</button></p>
               ) : (
-                <p><button onClick={() => { setMode('signin'); setError(''); }} className="text-[var(--color-primary)] font-semibold hover:underline">Volver a Iniciar Sesión</button></p>
+                <p><button onClick={() => { setMode('signin'); setError(''); }} className="text-white hover:underline transition-all">Volver a Iniciar Sesión</button></p>
               )}
             </div>
           </div>

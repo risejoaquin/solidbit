@@ -37,13 +37,13 @@ export function RecoverCartPage() {
   }, [token, navigate, setItems]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="bg-white p-8 rounded-2xl shadow-sm text-center max-w-md w-full mx-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#050505]">
+      <div className="bg-[#0a0a0a] p-8 rounded-2xl shadow-sm text-center max-w-md w-full mx-4">
         <div className="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4" style={{ backgroundColor: themeColor + '20' }}>
           <div className="w-8 h-8 rounded-full" style={{ backgroundColor: themeColor, animation: 'pulse 1.5s infinite' }} />
         </div>
-        <h1 className="text-2xl font-bold font-serif mb-2">Restoring Cart</h1>
-        <p className="text-gray-500">{status}</p>
+        <h1 className="text-2xl font-bold font-bold tracking-tight mb-2">Restoring Cart</h1>
+        <p className="text-white/50">{status}</p>
       </div>
     </div>
   );

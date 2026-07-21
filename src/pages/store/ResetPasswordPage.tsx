@@ -42,8 +42,8 @@ export function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm max-w-md w-full text-center">
+      <div className="min-h-screen bg-[#000] flex items-center justify-center p-4">
+        <div className="bg-[#0a0a0a] p-8 rounded-2xl border border-white/5 shadow-sm max-w-md w-full text-center">
           <p className="text-red-600 font-medium">Enlace de recuperación inválido o faltante.</p>
         </div>
       </div>
@@ -51,38 +51,38 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center p-4">
-      <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm max-w-md w-full">
+    <div className="min-h-screen bg-[#000] flex items-center justify-center p-4">
+      <div className="bg-[#0a0a0a] p-8 rounded-2xl border border-white/5 shadow-sm max-w-md w-full">
         <div className="flex flex-col items-center mb-6">
-          <div className="w-12 h-12 bg-[var(--color-primary)] bg-opacity-10 text-[var(--color-primary)] rounded-full flex items-center justify-center mb-4">
+          <div className="w-12 h-12 bg-white text-black hover:bg-white/90 bg-opacity-10 text-white rounded-full flex items-center justify-center mb-4">
             <Lock size={24} />
           </div>
-          <h2 className="text-2xl font-serif text-[var(--color-text)]">Restablecer Contraseña</h2>
-          <p className="text-gray-500 text-sm mt-1 text-center">Ingresa tu nueva contraseña para acceder a tu cuenta.</p>
+          <h2 className="text-2xl font-bold tracking-tight text-white">Restablecer Contraseña</h2>
+          <p className="text-white/50 text-sm mt-1 text-center">Ingresa tu nueva contraseña para acceder a tu cuenta.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nueva Contraseña</label>
+            <label className="block text-sm font-medium text-white/80 mb-1">Nueva Contraseña</label>
             <input 
               type="password" 
               required
               minLength={6}
               value={password}
               onChange={e => setPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+              className="w-full border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
               placeholder="••••••••"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Confirmar Contraseña</label>
+            <label className="block text-sm font-medium text-white/80 mb-1">Confirmar Contraseña</label>
             <input 
               type="password" 
               required
               minLength={6}
               value={confirmPassword}
               onChange={e => setConfirmPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+              className="w-full border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
               placeholder="••••••••"
             />
           </div>
@@ -90,7 +90,7 @@ export function ResetPasswordPage() {
           <button 
             type="submit" 
             disabled={loading}
-            className="w-full bg-[var(--color-primary)] text-white font-bold py-3 rounded-lg hover:bg-[#5a5f4d] disabled:opacity-50 transition-colors mt-2"
+            className="w-full bg-white text-black hover:bg-white/90 text-white font-bold py-3 rounded-lg hover:bg-[#5a5f4d] disabled:opacity-50 transition-colors mt-2"
           >
             {loading ? 'Actualizando...' : 'Actualizar Contraseña'}
           </button>

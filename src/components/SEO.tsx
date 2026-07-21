@@ -8,8 +8,8 @@ interface SEOProps {
 }
 
 export function SEO({ title, description, image }: SEOProps) {
-  const defaultTitle = 'Terra & Tide Store';
-  const defaultDesc = 'A modern, handcrafted store for your daily needs.';
+  const defaultTitle = 'Solidbit';
+  const defaultDesc = 'Tu tienda tecnológica de confianza.';
   
   return (
     <Helmet>

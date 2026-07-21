@@ -272,7 +272,7 @@ async function startServer() {
       // Send Verification Email
       await sendEmail({
         to: email,
-        subject: 'Verify your Selfcare Sinners account',
+        subject: 'Verify your Solidbit account',
         html: getVerificationEmail(full_name, verificationLink)
       });
       
@@ -334,7 +334,7 @@ async function startServer() {
       
       await sendEmail({
         to: email,
-        subject: 'Verify your Selfcare Sinners account',
+        subject: 'Verify your Solidbit account',
         html: getVerificationEmail(user.full_name, verificationLink)
       });
       

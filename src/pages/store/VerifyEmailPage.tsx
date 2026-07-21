@@ -44,15 +44,15 @@ export const VerifyEmailPage = () => {
   }, [token, navigate]);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-gray-900 font-sans flex flex-col">
+    <div className="min-h-screen bg-[#F5F5F7] text-white font-sans flex flex-col">
       <StoreHeader />
       <main className="flex-1 flex flex-col items-center justify-center p-4 mt-20">
-        <div className="max-w-md w-full bg-white p-12 text-center rounded-xl shadow-sm">
+        <div className="max-w-md w-full bg-[#0a0a0a] p-12 text-center rounded-xl shadow-sm">
           {status === 'loading' && (
             <div className="flex flex-col items-center space-y-4">
-              <Loader2 className="h-12 w-12 text-gray-900 animate-spin" />
+              <Loader2 className="h-12 w-12 text-white animate-spin" />
               <h2 className="text-xl font-medium tracking-tight">Verifying Email...</h2>
-              <p className="text-gray-500">Please wait while we verify your account.</p>
+              <p className="text-white/50">Please wait while we verify your account.</p>
             </div>
           )}
           
@@ -60,7 +60,7 @@ export const VerifyEmailPage = () => {
             <div className="flex flex-col items-center space-y-4">
               <CheckCircle2 className="h-12 w-12 text-green-600" />
               <h2 className="text-xl font-medium tracking-tight">Email Verified!</h2>
-              <p className="text-gray-500">Your account has been verified successfully. Redirecting you to the store...</p>
+              <p className="text-white/50">Your account has been verified successfully. Redirecting you to the store...</p>
             </div>
           )}
           
@@ -68,7 +68,7 @@ export const VerifyEmailPage = () => {
             <div className="flex flex-col items-center space-y-4">
               <XCircle className="h-12 w-12 text-red-600" />
               <h2 className="text-xl font-medium tracking-tight">Verification Failed</h2>
-              <p className="text-gray-500">{errorMessage}</p>
+              <p className="text-white/50">{errorMessage}</p>
               <button 
                 onClick={() => navigate('/')}
                 className="mt-4 px-6 py-3 bg-black text-white text-sm font-medium tracking-wide uppercase hover:bg-gray-900 transition-colors"
@@ -79,9 +79,9 @@ export const VerifyEmailPage = () => {
           )}
         </div>
       </main>
-      <footer className="bg-white border-t border-gray-100 py-12 mt-12">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 text-center text-gray-500 text-sm">
-          <p>&copy; {new Date().getFullYear()} Selfcare Sinners. All rights reserved.</p>
+      <footer className="bg-[#0a0a0a] border-t border-white/5 py-12 mt-12">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 text-center text-white/50 text-sm">
+          <p>&copy; {new Date().getFullYear()} Solidbit. All rights reserved.</p>
         </div>
       </footer>
     </div>

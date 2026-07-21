@@ -7,14 +7,14 @@ import { useCart, CartDrawer } from '../../App';
 import { useApiClient } from '../../api/useApiClient';
 import { useStoreConfig } from '../../hooks/useStoreConfig';
 import { useSearchProducts } from '../../hooks/useSearchProducts';
-import { StyledProductCard } from '../../pages/store/HomePage';
+import { SoftwareCard } from '../../pages/store/HomePage';
 import { ReviewList } from '../../components/reviews/ReviewList';
 import { ReviewForm } from '../../components/reviews/ReviewForm';
 import { StarRating } from '../../components/reviews/StarRating';
 import { useProductRating } from '../../hooks/useReviews';
 import { useAuthSafe as useAuth } from '../../hooks/useAuthSafe';
 import { SEO } from '../../components/SEO';
-import { ShoppingBag, ArrowLeft } from 'lucide-react';
+import { ShoppingBag, ArrowLeft, Terminal, Cpu } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 export function ProductDetailPage() {
@@ -24,39 +24,45 @@ export function ProductDetailPage() {
   const { data: store, isLoading: isStoreLoading } = useStoreConfig();
   const { data: ratingData } = useProductRating(id || '');
   const { isSignedIn } = useAuth();
-
+  
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState<string | null>(null);
 
   const { data: product, isLoading: isProductLoading } = useQuery({
     queryKey: ['product', id],
-    queryFn: () => apiClient.get(`/products/${id}`),
+    queryFn: async () => {
+      if (!id) return null;
+      const res = await apiClient.get(`/api/products/${id}`);
+      return res.data;
+    },
     enabled: !!id
   });
 
-  const { data: similarProductsResult, isLoading: isSimilarLoading } = useSearchProducts(
-    store?.slug,
-    { category: (product?.categories && product.categories.length > 0) ? product.categories[0] : (product?.category || ''), pageSize: 4 },
-  );
+  const { data: searchResult } = useSearchProducts(store?.slug, { 
+    category: product?.category, 
+    pageSize: 4 
+  });
   
-  const similarProducts = similarProductsResult?.data?.filter((p: any) => p.id !== product?.id).slice(0, 3) || [];
+  const similarProducts = searchResult?.data?.filter((p: any) => p.id !== product?.id).slice(0, 4) || [];
 
-  if (isStoreLoading || isProductLoading) return <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center">Loading...</div>;
-  if (!product) return <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center">Product not found</div>;
+  if (isStoreLoading || isProductLoading) return (
+    <div className="min-h-screen bg-black text-white flex items-center justify-center font-mono text-sm">
+      <div className="animate-pulse flex items-center gap-2">
+        <span className="w-2 h-2 bg-white rounded-full"></span>
+        obteniendo especificación del módulo...
+      </div>
+    </div>
+  );
 
-  const currentStore = store || { name: 'My Store', config: {}, description: '' };
-  const config = currentStore.config || {};
-  const themeColor = config.themeColor || '#6B705C';
-  const secondaryColor = config.secondaryColor || '#A5A58D';
-  const backgroundColor = config.backgroundColor || '#FDFCFB';
-  const textColor = config.textColor || '#333333';
-  const buttonColor = config.buttonColor || themeColor;
-  const fontFamily = config.fontFamily === 'Playfair Display' ? '"Playfair Display", serif' :
-                      config.fontFamily === 'Space Grotesk' ? '"Space Grotesk", sans-serif' :
-                      '"Inter", sans-serif';
+  if (!product) return (
+    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center font-mono">
+      <div className="text-red-500 mb-4 border border-red-500/30 bg-red-500/10 px-4 py-2 rounded">ERR_MÓDULO_NO_ENCONTRADO</div>
+      <Link to="/" className="text-white/50 hover:text-white underline decoration-white/30 hover:decoration-white transition-colors">Volver al registro</Link>
+    </div>
+  );
 
-  const cartItemCount = items.reduce((acc: number, item: any) => acc + item.quantity, 0);
-
+  const currentStore = store || { name: 'Solidbit', config: {}, description: '' };
+  
   const hasVariants = product.variants && product.variants.length > 0;
   const inStock = hasVariants 
     ? (selectedVariant ? product.variants.find((v: any) => v.name === selectedVariant)?.stock > 0 : product.variants.some((v: any) => v.stock > 0))
@@ -64,107 +70,109 @@ export function ProductDetailPage() {
 
   const handleAddToCart = () => {
     if (hasVariants && !selectedVariant) {
-      toast.error('Please select an option first');
+      toast.error('Por favor configura las opciones de implementación primero', { style: { background: '#333', color: '#fff' }});
       return;
     }
     const itemName = hasVariants ? `${product.name} - ${selectedVariant}` : product.name;
     addItem({ id: hasVariants ? `${product.id}-${selectedVariant}` : product.id, productId: product.id, name: itemName, price: product.price, quantity: 1, image: product.images?.[0] });
-    toast.success('Added to cart');
+    toast.success('Módulo puesto en cola para implementación', { style: { background: '#333', color: '#fff' }});
   };
 
   return (
     <>
       <SEO title={`${product.name} - ${currentStore.name}`} description={product.description} />
-      <div className="min-h-screen flex flex-col" style={{ backgroundColor, color: textColor, fontFamily }}>
+      <div className="min-h-screen flex flex-col bg-[#000] text-[#ededed] font-sans selection:bg-white/30 selection:text-white">
         
-        {/* Header */}
         <StoreHeader backButton />
 
-        {/* Main Content */}
-        <main className="flex-1 p-4 sm:p-8 max-w-7xl mx-auto w-full py-8 sm:py-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+        <main className="flex-1 p-6 max-w-6xl mx-auto w-full py-12 md:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
             
-            {/* Image Gallery */}
+            {/* Visual Preview */}
             <div className="flex flex-col gap-4">
-              <div className="bg-gray-50 aspect-square rounded-2xl overflow-hidden flex items-center justify-center relative">
-                <WishlistButton productId={product.id} className="absolute top-4 right-4 z-10 p-3 shadow-md border border-gray-100" />
+              <div className="bg-[#0a0a0a] border border-white/10 aspect-video lg:aspect-square rounded-xl overflow-hidden flex items-center justify-center relative group">
+                <WishlistButton productId={product.id} className="absolute top-4 right-4 z-10 p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-colors border border-transparent hover:border-white/20" />
+                
+                {/* Tech background element */}
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.05)_0,transparent_50%)] pointer-events-none"></div>
+                
                 {product.images && product.images[selectedImageIndex] ? (
-                  <img src={product.images[selectedImageIndex]} alt={product.name} className="w-full h-full object-cover transition-opacity duration-300" loading="lazy" />
+                  <img src={product.images[selectedImageIndex]} alt={product.name} className="w-full h-full object-cover shadow-2xl transition-transform duration-700 group-hover:scale-105" loading="lazy" />
                 ) : (
-                  <div className="text-gray-400">No Image</div>
+                  <div className="flex flex-col items-center gap-4 text-white/20 font-mono">
+                    <Terminal size={48} strokeWidth={1} />
+                    <span>&lt;Vista Previa No Disponible /&gt;</span>
+                  </div>
                 )}
               </div>
               
               {/* Thumbnails */}
               {product.images && product.images.length > 1 && (
-                <div className="flex gap-4 overflow-x-auto pb-2 custom-scrollbar">
+                <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
                   {product.images.map((img: string, idx: number) => (
                     <button 
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border-2 transition-colors ${selectedImageIndex === idx ? 'border-black' : 'border-transparent'}`}
-                      style={{ borderColor: selectedImageIndex === idx ? themeColor : 'transparent' }}
+                      className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border transition-all ${selectedImageIndex === idx ? 'border-white opacity-100 scale-100' : 'border-white/10 opacity-50 hover:opacity-100 scale-95 hover:scale-100'}`}
                     >
-                      <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover opacity-80 hover:opacity-100" />
+                      <img src={img} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Product Details */}
-            <div className="flex flex-col justify-start pt-4">
-              <div className="mb-2 flex items-center gap-2">
-                {product.brand && (
-                  <span className="text-sm font-bold uppercase tracking-wider" style={{ color: secondaryColor }}>{product.brand}</span>
-                )}
+            {/* Details & Specs */}
+            <div className="flex flex-col justify-start">
+              
+              <div className="mb-4 flex flex-wrap items-center gap-2">
                 {product.category && (
-                  <>
-                    <span className="text-gray-300">•</span>
-                    <span className="text-sm" style={{ color: secondaryColor }}>{product.category}</span>
-                  </>
+                  <span className="text-xs font-mono text-white/50 bg-white/5 border border-white/10 px-2 py-1 rounded uppercase tracking-wider">
+                    {product.category}
+                  </span>
                 )}
-                {product.subcategory && (
-                  <>
-                    <span className="text-gray-300">•</span>
-                    <span className="text-sm" style={{ color: secondaryColor }}>{product.subcategory}</span>
-                  </>
+                {product.brand && (
+                  <span className="text-xs font-mono text-white/50 bg-white/5 border border-white/10 px-2 py-1 rounded uppercase tracking-wider">
+                    {product.brand}
+                  </span>
                 )}
               </div>
               
-              <h1 className="text-4xl font-bold mb-4 leading-tight">{product.name}</h1>
+              <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight leading-tight">{product.name}</h1>
               
               {ratingData && ratingData.count > 0 && (
-                <div className="flex items-center gap-3 mb-6">
-                  <StarRating rating={ratingData.average} color={themeColor} size={20} />
-                  <span className="text-sm font-medium" style={{ color: secondaryColor }}>{ratingData.average.toFixed(1)} ({ratingData.count} reviews)</span>
+                <div className="flex items-center gap-3 mb-8 bg-white/5 self-start px-3 py-1.5 rounded-full border border-white/10">
+                  <StarRating rating={ratingData.average} color="#ffffff" size={14} />
+                  <span className="text-xs font-mono text-white/70">{ratingData.average.toFixed(1)} / {ratingData.count} reseña(s)</span>
                 </div>
               )}
 
-              <p className="text-2xl font-semibold mb-6" style={{ color: themeColor }}>MXN ${Number(product.price).toFixed(2)}</p>
+              <div className="font-mono text-3xl font-medium mb-8 flex items-baseline gap-2">
+                <span className="text-white/40 text-lg">$</span>
+                {Number(product.price).toFixed(2)}
+                <span className="text-white/30 text-xs ml-2 tracking-wider">/ LICENCIA</span>
+              </div>
               
-              <div className="prose prose-sm md:prose-base mb-8">
-                <p className="opacity-80 leading-relaxed" style={{ color: textColor }}>{product.description}</p>
+              <div className="prose prose-invert prose-sm md:prose-base mb-10 max-w-none">
+                <p className="text-white/70 leading-relaxed font-light">{product.description}</p>
               </div>
               
               {/* Variants Selector */}
               {hasVariants && (
-                <div className="mb-8">
-                  <label className="block text-sm font-medium mb-3 uppercase tracking-wider text-gray-500">Select Option</label>
-                  <div className="flex flex-wrap gap-3">
+                <div className="mb-10 p-6 rounded-xl border border-white/10 bg-[#050505]">
+                  <label className="flex items-center gap-2 text-xs font-mono mb-4 uppercase tracking-widest text-white/50">
+                    <Cpu size={14} /> Parámetros de configuración
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {product.variants.map((v: any, idx: number) => (
                       <button
                         key={idx}
                         onClick={() => setSelectedVariant(v.name)}
                         disabled={v.stock <= 0}
-                        className={`px-5 py-2.5 rounded-lg border-2 text-sm font-medium transition-all
-                          ${selectedVariant === v.name ? 'border-current shadow-sm' : 'border-gray-200 hover:border-gray-300 text-gray-600'}
-                          ${v.stock <= 0 ? 'opacity-40 cursor-not-allowed line-through' : 'cursor-pointer'}
+                        className={`px-4 py-3 rounded-lg border text-sm font-medium transition-all
+                          ${selectedVariant === v.name ? 'border-white bg-white text-black' : 'border-white/10 text-white/60 hover:border-white/30 hover:bg-white/5'}
+                          ${v.stock <= 0 ? 'opacity-30 cursor-not-allowed line-through' : ''}
                         `}
-                        style={{ 
-                          borderColor: selectedVariant === v.name ? buttonColor : '',
-                          color: selectedVariant === v.name ? buttonColor : '' 
-                        }}
                       >
                         {v.name}
                       </button>
@@ -174,55 +182,62 @@ export function ProductDetailPage() {
               )}
               
               {!inStock && (
-                <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-xl font-medium border border-red-100">
-                  Agotado
+                <div className="mb-8 p-4 bg-red-500/10 text-red-400 rounded-lg font-mono text-sm border border-red-500/20 flex items-center gap-3">
+                  <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                  RECURSO NO DISPONIBLE
                 </div>
               )}
               
               <button 
                 onClick={handleAddToCart}
                 disabled={!inStock}
-                className="px-8 py-4 text-white text-lg font-medium rounded-xl transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed w-full md:w-auto"
-                style={{ backgroundColor: buttonColor }}
+                className="group relative px-8 py-4 bg-white text-black text-lg font-medium rounded-xl transition-all hover:bg-white/90 active:scale-[0.98] disabled:opacity-50 disabled:bg-white/10 disabled:text-white disabled:cursor-not-allowed w-full overflow-hidden"
               >
-                {inStock ? 'Añadir al Carrito' : 'Sold Out'}
+                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-black/10 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+                <span className="relative flex items-center justify-center gap-2">
+                  {inStock ? 'Implementar Solución' : 'Implementación Bloqueada'}
+                </span>
               </button>
             </div>
           </div>
 
-          {/* Productos Similares Section */}
+          {/* Similar Modules */}
           {similarProducts.length > 0 && (
-            <div className="mt-24 border-t pt-16" style={{ borderColor: secondaryColor + '30' }}>
-              <h2 className="text-3xl font-bold mb-10" style={{ color: textColor }}>Productos Similares</h2>
-              <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-32 pt-16 border-t border-white/10">
+              <h2 className="text-2xl font-bold mb-8 tracking-tight flex items-center gap-3">
+                Arquitectura Relacionada <span className="font-mono text-xs font-normal text-white/30 border border-white/10 px-2 py-1 rounded bg-white/5">{similarProducts.length} ENCONTRADOS</span>
+              </h2>
+              <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
                 {similarProducts.map((p: any) => (
-                  <StyledProductCard key={p.id} product={p} config={config} themeColor={themeColor} textColor={textColor} />
+                  <SoftwareCard key={p.id} product={p} />
                 ))}
               </div>
             </div>
           )}
 
-          {/* Reseñas Section */}
-          <div className="mt-24 border-t pt-16" style={{ borderColor: secondaryColor + '30' }}>
-            <h2 className="text-3xl font-bold mb-10" style={{ color: textColor }}>Customer Reseñas</h2>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-              <div className="lg:col-span-2">
-                <ReviewList productId={product.id} themeColor={buttonColor} />
+          {/* Reviews */}
+          <div className="mt-32 pt-16 border-t border-white/10">
+            <h2 className="text-2xl font-bold mb-8 tracking-tight">Comentarios del Sistema</h2>
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-12 xl:gap-20">
+              <div className="xl:col-span-2">
+                <ReviewList productId={product.id} themeColor="#ffffff" />
               </div>
-              <div>
+              <div className="xl:sticky xl:top-24 h-fit">
                 {isSignedIn ? (
-                  <ReviewForm productId={product.id} themeColor={buttonColor} />
+                  <ReviewForm productId={product.id} themeColor="#ffffff" />
                 ) : (
-                  <div className="p-8 rounded-2xl border bg-gray-50 text-center">
-                    <p className="text-gray-600 mb-4">Inicia sesión para escribir una reseña.</p>
+                  <div className="p-8 rounded-xl border border-white/10 bg-[#050505] text-center flex flex-col items-center justify-center min-h-[200px]">
+                    <Terminal size={32} className="text-white/20 mb-4" />
+                    <p className="text-white/50 font-mono text-sm">Se requiere autenticación para enviar comentarios.</p>
                   </div>
                 )}
               </div>
             </div>
           </div>
+
         </main>
         
-        <CartDrawer storeId={currentStore?.id} themeColor={themeColor} />
+        <CartDrawer storeId={currentStore?.id} themeColor="#ffffff" buttonColor="#ffffff" />
       </div>
     </>
   );

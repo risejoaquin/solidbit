@@ -4,7 +4,7 @@ export const getEmailLayout = (content: string, preheader: string = '') => `
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Selfcare Sinners</title>
+  <title>Solidbit</title>
   <style>
     body {
       font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -123,7 +123,7 @@ export const getEmailLayout = (content: string, preheader: string = '') => `
     <table class="container" cellpadding="0" cellspacing="0" border="0" width="100%">
       <tr>
         <td class="header">
-          <h1>Selfcare Sinners</h1>
+          <h1>Solidbit</h1>
         </td>
       </tr>
       <tr>
@@ -133,8 +133,7 @@ export const getEmailLayout = (content: string, preheader: string = '') => `
       </tr>
       <tr>
         <td class="footer">
-          &copy; ${new Date().getFullYear()} Selfcare Sinners. All rights reserved.<br>
-          Your daily dose of radical self-love.
+          &copy; ${new Date().getFullYear()} Solidbit. Todos los derechos reservados.<br>
         </td>
       </tr>
     </table>
@@ -146,7 +145,7 @@ export const getEmailLayout = (content: string, preheader: string = '') => `
 export const getVerificationEmail = (name: string, verificationLink: string) => {
   return getEmailLayout(
     `
-    <h2>Welcome to Selfcare Sinners! ✨</h2>
+    <h2>Welcome to Solidbit! ✨</h2>
     <p>Hi ${name || 'Gorgeous'},</p>
     <p>We are absolutely thrilled to have you join our community. Your journey towards radical self-care and indulgence starts here.</p>
     <p>To get started, we just need to verify your email address. It only takes a second.</p>
@@ -156,7 +155,7 @@ export const getVerificationEmail = (name: string, verificationLink: string) => 
     <p>If the button doesn't work, copy and paste this link into your browser:</p>
     <p style="font-size: 12px; color: #666; word-break: break-all;">${verificationLink}</p>
     <br/>
-    <p>With love,<br/>The Selfcare Sinners Team</p>
+    <p>With love,<br/>The Solidbit Team</p>
     `,
     'Action Required: Verify your email address to get started.'
   );
@@ -179,9 +178,9 @@ export const getOrderConfirmationEmail = (orderId: string, total: string, itemsH
     </div>
     
     <p>We'll send you another email as soon as your order ships.</p>
-    <p>Stay stunning,<br/>The Selfcare Sinners Team</p>
+    <p>Stay stunning,<br/>The Solidbit Team</p>
     `,
-    'Your Selfcare Sinners order has been confirmed.'
+    'Your Solidbit order has been confirmed.'
   );
 };
 
@@ -199,10 +198,10 @@ export const getDiscountCouponEmail = (code: string, discount: string, expiryDat
     </div>
     
     <center>
-      <a href="https://selfcare-sinners.com" class="button">Shop Now</a>
+      <a href="https://solidbit.com" class="button">Shop Now</a>
     </center>
     
-    <p>Treat yourself,<br/>The Selfcare Sinners Team</p>
+    <p>Treat yourself,<br/>The Solidbit Team</p>
     `,
     'Here is a special discount code for your next order.'
   );
@@ -223,7 +222,7 @@ export const getAbandonedCartEmail = (recoverUrl: string, itemsHtml: string) => 
     </center>
     
     <p>Don't miss out on treating yourself.</p>
-    <p>With love,<br/>The Selfcare Sinners Team</p>
+    <p>With love,<br/>The Solidbit Team</p>
     `,
     'You left some items in your cart. Complete your purchase now.'
   );
@@ -238,7 +237,7 @@ export const getOrderStatusEmail = (orderId: string, statusText: string, trackin
     ${trackingInfo ? `<div style="margin: 20px 0; padding: 15px; background: #f4f4f5; border-radius: 6px;">${trackingInfo}</div>` : ''}
     
     <p>If you have any questions, please reply to this email.</p>
-    <p>Stay stunning,<br/>The Selfcare Sinners Team</p>
+    <p>Stay stunning,<br/>The Solidbit Team</p>
     `,
     `Your order #${orderId.split('-')[0]} ${statusText}.`
   );

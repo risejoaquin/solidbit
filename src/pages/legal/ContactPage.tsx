@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { SEO } from '../../components/SEO';
 import { toast } from 'react-hot-toast';
 import { useStoreConfig } from '../../hooks/useStoreConfig';
+import { StoreHeader } from '../../components/storefront/StoreHeader';
+import { Terminal } from 'lucide-react';
 
 export function ContactPage() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { data: store } = useStoreConfig();
-  const themeColor = store?.config?.themeColor || '#6B705C';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,10 +20,10 @@ export function ContactPage() {
         body: JSON.stringify(formData)
       });
       if (!res.ok) throw new Error('Failed to send message');
-      toast.success('Message sent successfully! We will get back to you soon.');
+      toast.success('Mensaje enviado. Nuestro equipo de soporte te contactará pronto.', { style: { background: '#333', color: '#fff' }});
       setFormData({ name: '', email: '', message: '' });
     } catch (err) {
-      toast.error('Could not send message. Please try again later.');
+      toast.error('Error al enviar el mensaje. Inténtalo más tarde.', { style: { background: '#333', color: '#fff' }});
     } finally {
       setIsSubmitting(false);
     }
@@ -30,55 +31,63 @@ export function ContactPage() {
 
   return (
     <>
-      <SEO title="Contáctanos" />
-      <div className="max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-16">
-        <h1 className="text-3xl font-serif font-bold mb-4 text-center">Contáctanos</h1>
-        <p className="text-gray-500 text-center mb-12">¿Tienes alguna pregunta o comentario? Nos encantaría escucharte.</p>
-        
-        <form onSubmit={handleSubmit} className="bg-white p-4 sm:p-8 rounded-2xl shadow-sm border border-gray-100">
-          <div className="mb-6">
-            <label className="block text-sm font-medium mb-2">Nombre</label>
-            <input 
-              required
-              type="text" 
-              value={formData.name}
-              onChange={e => setFormData({...formData, name: e.target.value})}
-              className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-opacity-50 outline-none"
-              style={{ focusRingColor: themeColor }}
-              placeholder="Your name"
-            />
+      <SEO title="Soporte | Solidbit" />
+      <div className="min-h-screen flex flex-col bg-[#000] text-[#ededed] font-sans selection:bg-white/30 selection:text-white">
+        <StoreHeader backButton />
+        <main className="flex-1 w-full max-w-4xl mx-auto px-6 py-20 flex flex-col items-center justify-center">
+          <div className="w-full text-center mb-12">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/5 border border-white/10 mb-6">
+              <Terminal size={32} className="text-white" strokeWidth={1.5} />
+            </div>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Soporte Técnico</h1>
+            <p className="text-white/50 text-lg max-w-xl mx-auto font-light">
+              Ponte en contacto con nuestro equipo de ingeniería. Estamos aquí para ayudarte a implementar y escalar tu infraestructura de software.
+            </p>
           </div>
-          <div className="mb-6">
-            <label className="block text-sm font-medium mb-2">Correo</label>
-            <input 
-              required
-              type="email" 
-              value={formData.email}
-              onChange={e => setFormData({...formData, email: e.target.value})}
-              className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-opacity-50 outline-none"
-              placeholder="your@email.com"
-            />
-          </div>
-          <div className="mb-8">
-            <label className="block text-sm font-medium mb-2">Mensaje</label>
-            <textarea 
-              required
-              rows={5}
-              value={formData.message}
-              onChange={e => setFormData({...formData, message: e.target.value})}
-              className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-opacity-50 outline-none resize-none"
-              placeholder="How can we help?"
-            />
-          </div>
-          <button 
-            type="submit" 
-            disabled={isSubmitting}
-            className="w-full py-4 text-white rounded-xl font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
-            style={{ backgroundColor: themeColor }}
-          >
-            {isSubmitting ? 'Sending...' : 'Send Message'}
-          </button>
-        </form>
+          
+          <form onSubmit={handleSubmit} className="w-full max-w-2xl bg-[#050505] p-8 md:p-10 rounded-2xl border border-white/10">
+            <div className="mb-6">
+              <label className="block text-xs font-mono text-white/50 mb-2 uppercase tracking-wider">Nombre Completo</label>
+              <input 
+                required
+                type="text" 
+                value={formData.name}
+                onChange={e => setFormData({...formData, name: e.target.value})}
+                className="w-full p-4 bg-[#111] border border-white/10 text-white rounded-xl focus:ring-1 focus:ring-white/30 focus:border-white/30 outline-none transition-all placeholder:text-white/20"
+                placeholder="Ingresa tu nombre"
+              />
+            </div>
+            <div className="mb-6">
+              <label className="block text-xs font-mono text-white/50 mb-2 uppercase tracking-wider">Correo Electrónico Empresarial</label>
+              <input 
+                required
+                type="email" 
+                value={formData.email}
+                onChange={e => setFormData({...formData, email: e.target.value})}
+                className="w-full p-4 bg-[#111] border border-white/10 text-white rounded-xl focus:ring-1 focus:ring-white/30 focus:border-white/30 outline-none transition-all placeholder:text-white/20"
+                placeholder="nombre@empresa.com"
+              />
+            </div>
+            <div className="mb-10">
+              <label className="block text-xs font-mono text-white/50 mb-2 uppercase tracking-wider">Detalles de la Consulta</label>
+              <textarea 
+                required
+                rows={5}
+                value={formData.message}
+                onChange={e => setFormData({...formData, message: e.target.value})}
+                className="w-full p-4 bg-[#111] border border-white/10 text-white rounded-xl focus:ring-1 focus:ring-white/30 focus:border-white/30 outline-none resize-none transition-all placeholder:text-white/20"
+                placeholder="Describe cómo podemos ayudarte o los requerimientos de tu proyecto..."
+              />
+            </div>
+            <button 
+              type="submit" 
+              disabled={isSubmitting}
+              className="w-full py-4 bg-white text-black rounded-xl font-medium transition-colors hover:bg-white/90 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? 'Procesando...' : 'Enviar Solicitud'}
+            </button>
+          </form>
+        </main>
       </div>
     </>
   );

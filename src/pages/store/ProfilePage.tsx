@@ -62,7 +62,7 @@ export function ProfilePage() {
     }
   }, [profile]);
 
-  if (isLoading) return <div className="min-h-screen bg-gray-50 flex items-center justify-center">Cargando...</div>;
+  if (isLoading) return <div className="min-h-screen bg-[#050505] flex items-center justify-center">Cargando...</div>;
 
   const addAddress = () => {
     setFormData(f => ({ ...f, addresses: [...f.addresses, { name: 'Nueva Dirección', street: '', city: '', state: '', zip: '', country: '' }] }));
@@ -81,13 +81,13 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#050505] flex flex-col font-sans">
       <StoreHeader />
       
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">Mi Perfil</h1>
+        <h1 className="text-3xl font-bold text-white mb-8">Mi Perfil</h1>
         
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+        <div className="bg-[#0a0a0a] rounded-2xl shadow-sm border border-white/10 p-8">
           <form onSubmit={(e) => {
             e.preventDefault();
             updateProfile.mutate({
@@ -100,52 +100,52 @@ export function ProfilePage() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Correo Electrónico</label>
+                <label className="block text-sm font-medium text-white/80 mb-2">Correo Electrónico</label>
                 <input
                   type="email"
                   value={formData.email}
                   onChange={e => setFormData(f => ({ ...f, email: e.target.value }))}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black"
+                  className="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/30"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Nombre Completo</label>
+                <label className="block text-sm font-medium text-white/80 mb-2">Nombre Completo</label>
                 <input
                   type="text"
                   value={formData.fullNombre}
                   onChange={e => setFormData(f => ({ ...f, fullNombre: e.target.value }))}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black"
+                  className="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/30"
                   placeholder="Juan Pérez"
                 />
               </div>
             </div>
             
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+              <label className="block text-sm font-medium text-white/80 mb-2">Teléfono</label>
               <input
                 type="tel"
                 value={formData.phone}
                 onChange={e => setFormData(f => ({ ...f, phone: e.target.value }))}
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/30"
                 placeholder="+52 123 456 7890"
               />
             </div>
 
             <div className="mt-8">
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold text-gray-900">Mis Direcciones</h2>
-                <button type="button" onClick={addAddress} className="flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] hover:text-black transition-colors">
+                <h2 className="text-xl font-bold text-white">Mis Direcciones</h2>
+                <button type="button" onClick={addAddress} className="flex items-center gap-2 text-sm font-bold text-white hover:text-white transition-colors">
                   <Plus size={16} /> Añadir Dirección
                 </button>
               </div>
 
               <div className="flex flex-col gap-8">
                 {formData.addresses.map((address, index) => (
-                  <div key={index} className="bg-gray-50 p-6 rounded-xl border border-gray-200 relative">
+                  <div key={index} className="bg-[#050505] p-6 rounded-xl border border-white/10 relative">
                     <button 
                       type="button" 
                       onClick={() => removeAddress(index)} 
-                      className="absolute top-4 right-4 text-red-400 hover:text-red-600 p-2 bg-white rounded-full shadow-sm"
+                      className="absolute top-4 right-4 text-red-400 hover:text-red-600 p-2 bg-[#0a0a0a] rounded-full shadow-sm"
                       title="Eliminar dirección"
                     >
                       <Trash2 size={16} />
@@ -153,11 +153,11 @@ export function ProfilePage() {
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="md:col-span-2 pr-12">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Tipo de Dirección (Casa, Trabajo, Departamento)</label>
+                        <label className="block text-sm font-medium text-white/80 mb-2">Tipo de Dirección (Casa, Trabajo, Departamento)</label>
                         <select
                           value={address.name}
                           onChange={e => updateAddress(index, 'name', e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black bg-white font-medium"
+                          className="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/30 bg-[#0a0a0a] font-medium"
                         >
                           <option value="Casa">Casa</option>
                           <option value="Trabajo">Trabajo</option>
@@ -167,52 +167,52 @@ export function ProfilePage() {
                       </div>
                       
                       <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Calle y Número</label>
+                        <label className="block text-sm font-medium text-white/80 mb-2">Calle y Número</label>
                         <input
                           type="text"
                           value={address.street}
                           onChange={e => updateAddress(index, 'street', e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black bg-white"
+                          className="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/30 bg-[#0a0a0a]"
                           placeholder="Av. Principal 123"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Ciudad</label>
+                        <label className="block text-sm font-medium text-white/80 mb-2">Ciudad</label>
                         <input
                           type="text"
                           value={address.city}
                           onChange={e => updateAddress(index, 'city', e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black bg-white"
+                          className="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/30 bg-[#0a0a0a]"
                           placeholder="Ciudad"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Estado / Provincia</label>
+                        <label className="block text-sm font-medium text-white/80 mb-2">Estado / Provincia</label>
                         <input
                           type="text"
                           value={address.state}
                           onChange={e => updateAddress(index, 'state', e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black bg-white"
+                          className="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/30 bg-[#0a0a0a]"
                           placeholder="Estado"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Código Postal</label>
+                        <label className="block text-sm font-medium text-white/80 mb-2">Código Postal</label>
                         <input
                           type="text"
                           value={address.zip}
                           onChange={e => updateAddress(index, 'zip', e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black bg-white"
+                          className="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/30 bg-[#0a0a0a]"
                           placeholder="12345"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">País</label>
+                        <label className="block text-sm font-medium text-white/80 mb-2">País</label>
                         <input
                           type="text"
                           value={address.country}
                           onChange={e => updateAddress(index, 'country', e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black bg-white"
+                          className="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/30 bg-[#0a0a0a]"
                           placeholder="México"
                         />
                       </div>
@@ -220,7 +220,7 @@ export function ProfilePage() {
                   </div>
                 ))}
                 {formData.addresses.length === 0 && (
-                   <p className="text-gray-500 text-sm text-center py-4">No tienes direcciones guardadas. Añade una para facilitar tus compras.</p>
+                   <p className="text-white/50 text-sm text-center py-4">No tienes direcciones guardadas. Añade una para facilitar tus compras.</p>
                 )}
               </div>
             </div>
