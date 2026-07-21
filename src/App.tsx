@@ -23,7 +23,7 @@ import { ProductDetailPage } from './pages/store/ProductDetailPage';
 import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter, Routes, Route, Outlet, Link, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery, useMutation, QueryCache, MutationCache } from '@tanstack/react-query';
-import { SignedIn, SignedOut, RedirectToSignIn, UserButton, AuthModalProvider } from './components/AuthMock';
+import { SignedIn, SignedOut, RedirectToSignIn, UserButton, AuthModalProvider, SignInButton } from './components/AuthMock';
 import { useUserSafe as useUser } from './hooks/useUserSafe';
 import React, { useEffect, useState, Component, ErrorInfo, ReactNode } from 'react';
 import { Toaster, toast } from 'react-hot-toast';
@@ -33,6 +33,7 @@ import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
 import { HomePage } from './pages/store/HomePage';
+import { EcommerceCorePage } from './pages/store/EcommerceCorePage';
 import { ProfilePage } from './pages/store/ProfilePage';
 import { TrackOrderPage } from './pages/store/TrackOrderPage';
 import { MyOrdersPage } from './pages/store/MyOrdersPage';
@@ -399,12 +400,13 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
   
           <Route path="/product/:id" element={<ProductDetailPage />} />
+        <Route path="/soluciones/ecommerce-core" element={<EcommerceCorePage />} />
           <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/track" element={<TrackOrderPage />} />
-          <Route path="/my-orders" element={<SignedIn><MyOrdersPage /></SignedIn>} />
-          <Route path="/profile" element={<SignedIn><ProfilePage /></SignedIn>} />
-          <Route path="/wishlist" element={<SignedIn><WishlistPage /></SignedIn>} />
+          <Route path="/my-orders" element={<MyOrdersPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
           
           {/* Admin Panel */}
           <Route path="/admin" element={

@@ -1,8 +1,10 @@
 import { EmptyState } from '../../components/EmptyState';
 import React from 'react';
+import { useAuthSafe as useAuth } from '../../hooks/useAuthSafe';
 import { useWishlist } from '../../hooks/useWishlist';
-import { useCart } from '../../App';
+import { useCart, CartDrawer } from '../../App';
 import { Link } from 'react-router-dom';
+import { StoreHeader } from '../../components/storefront/StoreHeader';
 import { Trash2, ShoppingBag } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { SEO } from '../../components/SEO';
@@ -13,20 +15,28 @@ export function WishlistPage() {
   const { addItem } = useCart();
   const { data: store } = useStoreConfig();
 
+  const { isSignedIn } = useAuth();
   const themeColor = store?.config?.themeColor || '#6B705C';
 
   return (
     <>
-      <SEO title="My Wishlist" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 min-h-[60vh]">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold font-bold tracking-tight text-white">Mi Lista de Deseos</h1>
-          <Link to="/" className="text-sm font-medium underline" style={{ color: themeColor }}>Seguir Comprando</Link>
+      <SEO title="Lista de Deseos" />
+      <div className="min-h-screen flex flex-col bg-[#000] text-[#ededed] font-sans">
+        <StoreHeader backButton />
+        <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-8 sm:py-12">
+          <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl font-bold tracking-tight text-white">Mi Lista de Deseos</h1>
+          <Link to="/" className="text-sm font-medium text-white hover:text-white/80 transition-colors underline decoration-white/30 hover:decoration-white">Seguir Comprando</Link>
         </div>
 
-        {isLoading ? (
+        
+        {!isSignedIn ? (
+          <div className="py-20 text-center">
+            <EmptyState title="Inicia sesión" description="Debes iniciar sesión para ver esta página." actionText="Volver al inicio" actionLink="/" />
+          </div>
+        ) : isLoading ? (
           <div className="py-20 text-center opacity-50">Cargando lista de deseos...</div>
-        ) : wishlistItems.length === 0 ? (
+        ) : (!Array.isArray(wishlistItems) || wishlistItems.length === 0) ? (
           <EmptyState title="Tu lista de deseos está vacía" description="Guarda los artículos que te gustan y aparecerán aquí." actionText="Explorar Productos" actionLink="/" />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
@@ -70,6 +80,8 @@ export function WishlistPage() {
             ))}
           </div>
         )}
+        </div>
+        <CartDrawer storeId={store?.id} themeColor="#ffffff" buttonColor="#ffffff" />
       </div>
     </>
   );

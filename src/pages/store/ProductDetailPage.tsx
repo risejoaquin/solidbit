@@ -80,7 +80,7 @@ export function ProductDetailPage() {
 
   return (
     <>
-      <SEO title={`${product.name} - ${currentStore.name}`} description={product.description} />
+      <SEO title={product.name} description={product.description} />
       <div className="min-h-screen flex flex-col bg-[#000] text-[#ededed] font-sans selection:bg-white/30 selection:text-white">
         
         <StoreHeader backButton />

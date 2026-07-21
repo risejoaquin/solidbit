@@ -1,6 +1,8 @@
 import { StoreHeader } from '../../components/storefront/StoreHeader';
 import { EmptyState } from '../../components/EmptyState';
+import { CartDrawer } from '../../App';
 import React from 'react';
+import { useAuthSafe as useAuth } from '../../hooks/useAuthSafe';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useApiClient } from '../../api/useApiClient';
 import { SEO } from '../../components/SEO';
@@ -9,6 +11,7 @@ import { Package } from 'lucide-react';
 
 export function MyOrdersPage() {
   const apiClient = useApiClient();
+  const { isSignedIn } = useAuth();
   const { data: store } = useStoreConfig();
 
   const { data: orders, isLoading } = useQuery({
@@ -42,14 +45,19 @@ export function MyOrdersPage() {
 
   return (
     <div className="min-h-screen bg-[#000] flex flex-col font-sans">
-      <SEO title="My Orders" />
+      <SEO title="Mis Pedidos" />
       <StoreHeader />
       
       <div className="flex-1 max-w-5xl mx-auto w-full p-4 sm:p-8 flex flex-col">
         <h1 className="font-bold tracking-tight text-3xl mb-8 text-white">Mis Pedidos</h1>
         
-        {isLoading ? <p className="text-white/50">Loading your orders...</p> : (
-          orders?.length === 0 ? (
+        
+        {!isSignedIn ? (
+          <div className="py-20 text-center">
+            <EmptyState title="Inicia sesión" description="Debes iniciar sesión para ver esta página." actionText="Volver al inicio" actionLink="/" />
+          </div>
+        ) : isLoading ? <p className="text-white/50">Cargando tus pedidos...</p> : (
+          (!Array.isArray(orders) || orders.length === 0) ? (
             <div className="text-center py-20">
               <Package size={48} className="mx-auto text-gray-300 mb-4" />
               <p className="text-white/50 text-lg">No has realizado ningún pedido todavía.</p>
@@ -113,6 +121,7 @@ export function MyOrdersPage() {
           )
         )}
       </div>
-    </div>
+      <CartDrawer storeId={store?.id} themeColor="#ffffff" buttonColor="#ffffff" />
+      </div>
   );
 }

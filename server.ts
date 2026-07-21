@@ -36,7 +36,7 @@ const mockAuthMiddleware = requireAuth;
 import multer from 'multer';
 
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
@@ -997,7 +997,14 @@ app.post('/api/admin/orders/:id/refund', requireAuth(), async (req: any, res) =>
     if (!supabase) return res.json(null);
     try {
       const { id } = req.params;
-      const { data, error } = await supabase.from('products').select('*').eq('id', id).single();
+      let data, error;
+      if (id === 'ecommerce-core' || id === 'pos-core') {
+        error = { code: 'PGRST205' }; // Mock error to trigger fallback
+      } else {
+        const result = await supabase.from('products').select('*').eq('id', id).single();
+        data = result.data;
+        error = result.error;
+      }
       if (error) throw error;
       res.json(data);
     } catch (e: any) {
@@ -1013,7 +1020,34 @@ app.post('/api/admin/orders/:id/refund', requireAuth(), async (req: any, res) =>
       if (!storeSlug) return res.json({ data: [], total: 0, page: 1, pageSize: 20 });
       
       const { data: store, error: storeError } = await supabase.from('stores').select('id').eq('slug', storeSlug).single();
+      
+      if (storeError && storeError.code === 'PGRST205') {
+        const dummyECommerce = {
+          id: 'ecommerce-core',
+          name: 'E-Commerce Core',
+          description: 'Este e-commerce no es solo un template visual, es una aplicación Full-Stack con un frontend interactivo en React, un backend en Express listo para procesar pagos y correos de forma segura, y una base de datos relacional robusta en PostgreSQL (Supabase).\n\nEl flujo abarca desde que un usuario entra como invitado, filtra productos, los añade a un carrito temporal o persistente, se registra, realiza el pago real mediante Stripe, hasta que el administrador gestiona la orden y despacha el paquete. Todo automatizado y sincronizado.',
+          price: 499.00,
+          stock: 999,
+          status: 'active',
+          category: 'Módulo Core',
+          brand: 'Solidbit',
+          images: ['https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80']
+        };
+        const dummyPOS = {
+          id: 'pos-core',
+          name: 'POS Core',
+          description: 'Punto de Venta local sincronizado en la nube.',
+          price: 299.00,
+          stock: 999,
+          status: 'active',
+          category: 'Módulo Core',
+          brand: 'Solidbit',
+          images: ['https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&q=80']
+        };
+        return res.json({ data: [dummyPOS, dummyECommerce], total: 2, page: 1, pageSize: 20 });
+      }
       if (storeError || !store) return res.status(404).json({ error: 'Store not found' });
+  
       
       const search = req.query.search as string;
       const minPrice = req.query.min_price;
@@ -1479,11 +1513,11 @@ app.post('/api/admin/orders/:id/refund', requireAuth(), async (req: any, res) =>
   });
 
   app.get('/api/public/store', async (req, res) => {
-    if (!supabase) return res.json({ store: { name: 'Terra & Tide', config: { themeColor: '#6B705C' } }, products: [] });
+    if (!supabase) return res.json({ store: { name: 'Solidbit', config: { themeColor: '#6B705C' } }, products: [] });
     try {
       // Just grab the first store for demo purposes, or based on host
       const { data: store, error } = await supabase.from('stores').select('*').limit(1).single();
-      if (error || !store) return res.json({ store: { name: 'Terra & Tide', config: { themeColor: '#6B705C' } }, products: [] });
+      if (error || !store) return res.json({ store: { name: 'Solidbit', config: { themeColor: '#6B705C' } }, products: [] });
 
       const { data: products } = await supabase.from('products').select('*').eq('store_id', store.id);
       res.json({ store, products: products || [] });
@@ -1646,6 +1680,12 @@ app.post('/api/admin/orders/:id/refund', requireAuth(), async (req: any, res) =>
     }
   }, 60 * 60 * 1000); // run every hour
 
+
+  
+  // Catch all unmatched /api routes and return 404 JSON instead of HTML
+  app.use('/api', (req, res) => {
+    res.status(404).json({ error: 'API Endpoint not found' });
+  });
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({

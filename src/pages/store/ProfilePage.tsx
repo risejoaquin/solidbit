@@ -1,5 +1,8 @@
+import { EmptyState } from '../../components/EmptyState';
+import { CartDrawer } from '../../App';
 import React, { useState } from 'react';
 import { useAuthSafe } from '../../hooks/useAuthSafe';
+import { useStoreConfig } from '../../hooks/useStoreConfig';
 import { StoreHeader } from '../../components/storefront/StoreHeader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApiClient } from '../../api/useApiClient';
@@ -10,6 +13,7 @@ export function ProfilePage() {
   const { isSignedIn } = useAuthSafe();
   const apiClient = useApiClient();
   const queryClient = useQueryClient();
+  const { data: store } = useStoreConfig();
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['profile'],
@@ -62,7 +66,7 @@ export function ProfilePage() {
     }
   }, [profile]);
 
-  if (isLoading) return <div className="min-h-screen bg-[#050505] flex items-center justify-center">Cargando...</div>;
+  if (isLoading && isSignedIn) return <div className="min-h-screen bg-[#050505] flex items-center justify-center text-white/50">Cargando...</div>;
 
   const addAddress = () => {
     setFormData(f => ({ ...f, addresses: [...f.addresses, { name: 'Nueva Dirección', street: '', city: '', state: '', zip: '', country: '' }] }));
@@ -80,6 +84,8 @@ export function ProfilePage() {
     });
   };
 
+  
+
   return (
     <div className="min-h-screen bg-[#050505] flex flex-col font-sans">
       <StoreHeader />
@@ -87,6 +93,11 @@ export function ProfilePage() {
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-12">
         <h1 className="text-3xl font-bold text-white mb-8">Mi Perfil</h1>
         
+        {!isSignedIn ? (
+          <div className="py-20 text-center">
+            <EmptyState title="Inicia sesión" description="Debes iniciar sesión para ver tu perfil." actionText="Volver al inicio" actionLink="/" />
+          </div>
+        ) : (
         <div className="bg-[#0a0a0a] rounded-2xl shadow-sm border border-white/10 p-8">
           <form onSubmit={(e) => {
             e.preventDefault();
@@ -235,7 +246,10 @@ export function ProfilePage() {
             
           </form>
         </div>
+            )
+      }
       </main>
-    </div>
+      <CartDrawer storeId={store?.id} themeColor="#ffffff" buttonColor="#ffffff" />
+      </div>
   );
 }

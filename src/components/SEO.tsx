@@ -8,16 +8,21 @@ interface SEOProps {
 }
 
 export function SEO({ title, description, image }: SEOProps) {
-  const defaultTitle = 'Solidbit';
-  const defaultDesc = 'Tu tienda tecnológica de confianza.';
+  const defaultTitle = 'Solidbit | Soluciones de Software Empresarial';
+  const defaultDesc = 'En Solidbit, desarrollamos y proveemos soluciones de software prefabricadas de grado empresarial listas para usarse en producción.';
+  
+  const pageTitle = title ? (title === 'Solidbit' ? defaultTitle : `${title} | Solidbit`) : defaultTitle;
   
   return (
     <Helmet>
-      <title>{title ? `${title} | Store` : defaultTitle}</title>
+      <title>{pageTitle}</title>
       <meta name="description" content={description || defaultDesc} />
       {image && <meta property="og:image" content={image} />}
-      <meta property="og:title" content={title || defaultTitle} />
+      <meta property="og:title" content={pageTitle} />
       <meta property="og:description" content={description || defaultDesc} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={pageTitle} />
+      <meta name="twitter:description" content={description || defaultDesc} />
     </Helmet>
   );
 }

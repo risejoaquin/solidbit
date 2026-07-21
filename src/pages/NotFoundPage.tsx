@@ -5,7 +5,7 @@ import { EmptyState } from '../components/EmptyState';
 export function NotFoundPage() {
   return (
     <>
-      <SEO title="Page Not Found" />
+      <SEO title="Página No Encontrada" />
       <div className="min-h-[70vh] flex items-center justify-center">
         <EmptyState 
           title="404 - Page Not Found"

@@ -1,5 +1,5 @@
 import React from 'react';
-import { PackageOpen } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function EmptyState({ 
@@ -15,13 +15,13 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 text-center">
-      <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6">
-        <PackageOpen size={40} className="text-gray-300" />
+      <div className="w-20 h-20 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
+        <Terminal size={40} className="text-white/20" strokeWidth={1.5} />
       </div>
-      <h2 className="text-2xl font-bold font-serif mb-2">{title}</h2>
-      <p className="text-gray-500 mb-8 max-w-sm">{description}</p>
+      <h2 className="text-2xl font-bold tracking-tight text-white mb-2">{title}</h2>
+      <p className="text-white/50 mb-8 max-w-sm font-light">{description}</p>
       {actionText && actionLink && (
-        <Link to={actionLink} className="bg-[var(--color-primary)] text-white px-6 py-3 rounded-xl font-bold hover:bg-opacity-90 transition-opacity">
+        <Link to={actionLink} className="bg-white text-black px-6 py-3 rounded-xl font-medium hover:bg-white/90 transition-colors">
           {actionText}
         </Link>
       )}

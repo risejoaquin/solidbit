@@ -31,7 +31,7 @@ export function ContactPage() {
 
   return (
     <>
-      <SEO title="Soporte | Solidbit" />
+      <SEO title="Soporte" />
       <div className="min-h-screen flex flex-col bg-[#000] text-[#ededed] font-sans selection:bg-white/30 selection:text-white">
         <StoreHeader backButton />
         <main className="flex-1 w-full max-w-4xl mx-auto px-6 py-20 flex flex-col items-center justify-center">

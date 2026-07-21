@@ -3,18 +3,29 @@ import { useCallback } from "react";
 
 // Obtenemos la URL base de forma dinámica
 const getBaseUrl = () => {
-  // 1. Priorizamos la variable de entorno de Vite
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
+  let url = import.meta.env.VITE_API_URL;
+  
+  if (!url && typeof window !== 'undefined') {
+    url = `${window.location.origin}/api`;
   }
   
-  // 2. Fallback dinámico para evitar rutas relativas que caigan en el catch-all del servidor estático
-  if (typeof window !== 'undefined') {
-    return `${window.location.origin}/api`;
+  if (!url) {
+    url = '/api';
   }
   
-  // Fallback seguro por defecto si no hay contexto de window
-  return '/api';
+  // Ensure the URL ends with /api if it's an absolute URL pointing to the app,
+  // or if the user forgot it.
+  if (url && typeof url === 'string') {
+    // Remove trailing slash
+    url = url.replace(/\/$/, '');
+    
+    // If it's just a domain (e.g. https://myapp.com) add /api
+    if (url.startsWith('http') && !url.endsWith('/api') && !url.includes('/api/')) {
+      url = `${url}/api`;
+    }
+  }
+  
+  return url;
 };
 
 const API_URL = getBaseUrl();
