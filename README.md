@@ -1,45 +1,156 @@
-# Solidbit Core v2.0 - Soluciones de Software Empresarial
+# SolidBit — Landing corporativa
 
-Este repositorio contiene la arquitectura base de **Solidbit**, un ecosistema diseñado para vender y distribuir **soluciones de software prefabricadas de grado empresarial**. Actúa como una plataforma integral que permite adquirir, personalizar e implementar infraestructura tecnológica sólida, ahorrando meses de desarrollo.
+Sitio corporativo de **SolidBit**, construido como primer caso de aplicación de la Metodología SolidBit sobre un proyecto ya existente.
 
-Nuestra propuesta se basa en proporcionar componentes base maduros que luego adaptamos a las necesidades específicas de tu modelo de negocio.
+## Objetivo del producto
 
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
-![Express.js](https://img.shields.io/badge/express.js-%23404d59.svg?style=for-the-badge&logo=express&logoColor=%2361DAFB)
-![PostgreSQL](https://img.shields.io/badge/postgresql-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white)
-![Stripe](https://img.shields.io/badge/Stripe-626CD9?style=for-the-badge&logo=Stripe&logoColor=white)
+La landing debe comunicar con claridad:
 
----
+1. qué es SolidBit y qué filosofía de ingeniería sigue;
+2. qué problemas resuelve la empresa mediante software de calidad;
+3. los dos productos disponibles actualmente:
+   - **Ecommerce completo**;
+   - **SolidPOS**, punto de venta offline-first con dashboard administrativo en la nube;
+4. cómo trabaja SolidBit y por qué su proceso reduce riesgo y retrabajo;
+5. un canal claro para iniciar una conversación comercial.
 
-## 🚀 Resumen de la Plataforma
+La metodología es un **diferenciador y mecanismo de confianza**, no el único producto que se está vendiendo.
 
-Solidbit no es solo un template visual, es una **aplicación Full-Stack** con un frontend interactivo en React, un backend en Express listo para procesar pagos y correos de forma segura, y una base de datos relacional robusta en PostgreSQL.
+## Arquitectura actual
 
-### 🌐 Interfaz Pública (Storefront)
-*   **Catálogo de Soluciones:** Exploración de productos de software (módulos core, herramientas de desarrollo) con soporte para múltiples variantes, imágenes y metadatos.
-*   **Búsqueda y Filtrado Inteligente:** Búsqueda en tiempo real, categorización profunda y paginación rápida para grandes catálogos.
-*   **Carrito de Compras y Checkout Seguro:** Integración con Stripe Checkout Sessions para una experiencia de pago fluida y segura.
-*   **Panel de Usuario (Mi Cuenta):** Historial de pedidos, gestión de información de contacto y seguimiento de implementaciones.
+La necesidad corporativa no requiere conservar el ecommerce original dentro de la landing. La nueva baseline mantiene únicamente:
 
-### ⚙️ Panel de Administración (Admin Dashboard)
-*   **Gestión Centralizada:** Control total sobre el catálogo de soluciones de software, categorías y métricas de ventas.
-*   **Procesamiento de Órdenes:** Flujo de trabajo completo para gestionar las solicitudes de los clientes y el despliegue de las soluciones adquiridas.
-*   **Personalización y Configuración:** Herramientas para ajustar temas, colores y configuraciones globales de la plataforma.
+- React + Vite para la experiencia pública;
+- servidor HTTP pequeño para servir la SPA;
+- `GET /api/health` con identidad del deployment;
+- `POST /api/contact` con validación y rate limiting;
+- proveedor de correo configurable server-side;
+- automatización de validación, GitHub y verificación de Railway.
 
-## 💻 Stack Tecnológico
+## Desarrollo
 
-*   **Frontend:** React 18, Vite, Tailwind CSS 3, React Router DOM, React Query, Zustand.
-*   **Backend:** Node.js, Express.js, TypeScript, JWT.
-*   **Base de Datos:** PostgreSQL (mediante Supabase SDK).
-*   **Pagos:** Stripe SDK & Webhooks.
+```powershell
+npm install
+npm run dev
+```
 
-## 🛠️ Instalación y Configuración
+## Gate local
 
-1.  Clonar el repositorio.
-2.  Instalar dependencias: \`npm install\`
-3.  Configurar variables de entorno en \`.env\`.
-4.  Ejecutar en desarrollo: \`npm run dev\`
-5.  Construir para producción: \`npm run build\` y \`npm start\`
+```powershell
+npm run validate
+```
+
+Ejecuta:
+
+```text
+typecheck
+→ build de producción
+→ smoke local sobre el artefacto construido
+```
+
+## Release automatizado
+
+El repositorio de producción es `risejoaquin/solidbit`, rama `main`, conectado a Railway.
+
+Una vez que el cambio coherente esté listo:
+
+```powershell
+.\scripts\release.ps1 -Message "Describe aquí el cambio"
+```
+
+El script ejecuta:
+
+```text
+working tree
+→ gate local
+→ diff checks
+→ stage
+→ commit
+→ push main
+→ Railway autodeploy
+→ espera del commit exacto
+→ production smoke
+→ PASS / FAIL
+```
+
+El script **no declara PASS solo porque `git push` funcionó**. El endpoint `/api/health` expone `RAILWAY_GIT_COMMIT_SHA` y la verificación espera hasta que producción sirva exactamente el SHA recién enviado.
+
+Para omitir intencionalmente la comprobación remota:
+
+```powershell
+.\scripts\release.ps1 -Message "..." -SkipProductionVerification
+```
+
+Debe utilizarse únicamente cuando exista una razón explícita.
+
+## GitHub Actions
+
+- `.github/workflows/ci.yml`: valida pull requests y ramas no productivas.
+- `.github/workflows/production-verify.yml`: en cada push a `main` vuelve a ejecutar el gate y espera que Railway publique exactamente `${{ github.sha }}` antes de ejecutar smoke de producción.
+
+Esto da dos controles independientes:
+
+```text
+LOCAL RELEASE GATE
++
+REMOTE GITHUB GATE
+```
+
+## Railway
+
+`railway.json` define:
+
+- build;
+- start;
+- healthcheck `/api/health`;
+- política básica de reinicio.
+
+El deploy sigue siendo activado automáticamente por el repositorio GitHub conectado.
+
+Producción actual:
+
+`https://solidbit-production-ee93.up.railway.app`
+
+El dominio propio puede sustituir esta URL posteriormente sin cambiar la arquitectura del producto.
+
+## Variables server-side
+
+Consulta `.env.example`.
+
+Las credenciales del canal de contacto no deben exponerse como variables `VITE_*` ni enviarse al navegador.
+
+## Alcance del gate actual
+
+Con la integración actual de Railway, un push a `main` inicia el deployment inmediatamente. Por eso el flujo tiene dos defensas:
+
+1. **pre-push:** `release.ps1` no hace commit/push hasta que el gate local pase;
+2. **post-push independiente:** GitHub Actions y el smoke de producción comprueban el deployment exacto.
+
+Para un flujo organizacional más estricto, la evolución recomendada es proteger `main` y exigir CI antes del merge, o desactivar el autodeploy directo y permitir que CI dispare Railway únicamente después de aprobar todos los gates. Esa complejidad adicional se incorpora cuando el riesgo/equipo la justifique.
+
+## Aplicar esta baseline sobre el ecommerce actual
+
+La forma más segura es utilizar un **clone limpio** del repositorio y conservar el ZIP extraído fuera de él.
+
+Desde la carpeta extraída de este entregable:
+
+```powershell
+.\scripts\apply-to-repo.ps1 -TargetRepo "C:\ruta\a\tu\clone\solidbit"
+```
+
+El script:
+
+- exige un clone limpio en `main`;
+- verifica que `origin` sea `risejoaquin/solidbit`;
+- elimina mediante Git la baseline ecommerce rastreada;
+- copia la nueva baseline completa, incluidos dotfiles y workflows;
+- deja los cambios **sin commit** para que puedas revisarlos y elegir tu propio mensaje.
+
+Después:
+
+```powershell
+cd C:\ruta\a\tu\clone\solidbit
+npm install
+.\scripts\bootstrap.ps1
+.\scripts\release.ps1 -Message "Tu descripción del cambio"
+```

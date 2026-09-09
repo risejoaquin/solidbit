@@ -1,447 +1,517 @@
-import { SignIn, SignUp } from './components/AuthMock';
+import { FormEvent, useMemo, useState } from 'react';
 
-import { PrivacyPolicyPage } from './pages/legal/PrivacyPolicyPage';
-import { TermsAndConditionsPage } from './pages/legal/TermsAndConditionsPage';
-import { ReturnPolicyPage } from './pages/legal/ReturnPolicyPage';
-import { ContactPage } from './pages/legal/ContactPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { CookieConsent } from './components/CookieConsent';
-import { useAuthSafe as useAuth } from './hooks/useAuthSafe';
-import { RecoverCartPage } from './pages/store/RecoverCartPage';
-import { VerifyEmailPage } from './pages/store/VerifyEmailPage';
-import { WishlistPage } from './pages/store/WishlistPage';
-import { ThemeProvider } from './components/ThemeProvider';
-import { useValidateCoupon } from './hooks/useCoupon';
-import { CouponsPage } from './pages/admin/CouponsPage';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { ProductDetailPage } from './pages/store/ProductDetailPage';
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
+type ContactState = 'idle' | 'sending' | 'success' | 'error';
 
-import { HelmetProvider } from 'react-helmet-async';
-import { BrowserRouter, Routes, Route, Outlet, Link, useLocation } from 'react-router-dom';
-import { QueryClient, QueryClientProvider, useQuery, useMutation, QueryCache, MutationCache } from '@tanstack/react-query';
-import { SignedIn, SignedOut, RedirectToSignIn, UserButton, AuthModalProvider, SignInButton } from './components/AuthMock';
-import { useUserSafe as useUser } from './hooks/useUserSafe';
-import React, { useEffect, useState, Component, ErrorInfo, ReactNode } from 'react';
-import { Toaster, toast } from 'react-hot-toast';
-import { ProductsPage } from './pages/admin/ProductsPage';
-import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
-import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
-import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
-import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
-import { HomePage } from './pages/store/HomePage';
-import { EcommerceCorePage } from './pages/store/EcommerceCorePage';
-import { ProfilePage } from './pages/store/ProfilePage';
-import { TrackOrderPage } from './pages/store/TrackOrderPage';
-import { MyOrdersPage } from './pages/store/MyOrdersPage';
-import { CheckoutSuccessPage } from './pages/store/CheckoutSuccessPage';
-import { ResetPasswordPage } from './pages/store/ResetPasswordPage';
-import { useCheckout } from './hooks/useCheckout';
-import { useApiClient } from './api/useApiClient';
-import type { Product, StoreConfig } from './types';
-
-const queryClient = new QueryClient({
-  mutationCache: new MutationCache({
-    onError: (error: any) => toast.error(error.message || 'Something went wrong'),
-    onSuccess: () => toast.success('Action successful')
-  }),
-  queryCache: new QueryCache({
-    onError: (error: any) => toast.error(error.message || 'Failed to fetch data')
-  })
-});
-type CartItem = {
-  id: string;
-  productId?: string;
-  name: string;
-  price: number;
-  quantity: number;
-  image?: string;
+type Principle = {
+  number: string;
+  title: string;
+  body: string;
 };
 
-type CartContextType = {
-  items: CartItem[];
-  addItem: (product: any) => void;
-  removeItem: (id: string) => void;
-  updateQuantity: (id: string, qty: number) => void;
-  clearCart: () => void;
-  total: number;
-  isCartOpen: boolean;
-  setIsCartOpen: (open: boolean) => void;
+type Product = {
+  index: string;
+  eyebrow: string;
+  title: string;
+  summary: string;
+  points: string[];
+  outcome: string;
 };
 
-const CartContext = React.createContext<CartContextType | null>(null);
+const principles: Principle[] = [
+  {
+    number: '01',
+    title: 'La necesidad precede a la solución',
+    body: 'No agregamos tecnología, procesos o complejidad solo porque estén disponibles. Primero demostramos qué problema resuelven y qué valor deben producir.',
+  },
+  {
+    number: '02',
+    title: 'La calidad es contextual y medible',
+    body: 'Definimos qué atributos importan —correctitud, seguridad, mantenibilidad, rendimiento, resiliencia u otros— y el nivel que exige cada sistema.',
+  },
+  {
+    number: '03',
+    title: 'Evidencia antes que afirmación',
+    body: '“Debería funcionar” no es un criterio de cierre. Diseñamos pruebas y observabilidad para demostrar qué funciona, bajo qué condiciones y con qué riesgo residual.',
+  },
+  {
+    number: '04',
+    title: 'La complejidad debe justificarse',
+    body: 'Preferimos la solución más simple que satisfaga correctamente la necesidad. La escalabilidad y la abstracción se incorporan cuando existe una razón real para hacerlo.',
+  },
+  {
+    number: '05',
+    title: 'Diagnosticar antes de intervenir',
+    body: 'Ante un fallo conservamos evidencia, reproducimos, observamos y comprendemos antes de modificar. Corregir sin causa convierte ingeniería en ensayo y error.',
+  },
+  {
+    number: '06',
+    title: 'Responsabilidad y sostenibilidad',
+    body: 'Quien decide responde por sus consecuencias. Construimos sistemas y procesos mantenibles sin depender de heroísmo, urgencias permanentes o conocimiento aislado.',
+  },
+];
 
-function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    const saved = localStorage.getItem('cart');
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [isCartOpen, setIsCartOpen] = useState(false);
+const products: Product[] = [
+  {
+    index: '01',
+    eyebrow: 'Comercio digital',
+    title: 'Ecommerce completo',
+    summary: 'Una base de comercio electrónico full-stack para vender, administrar y operar una tienda digital sin empezar desde cero.',
+    points: [
+      'Storefront, catálogo, búsqueda y experiencia de compra.',
+      'Carrito, checkout e integración segura con medios de pago.',
+      'Cuentas, pedidos, seguimiento y comunicación con clientes.',
+      'Administración de catálogo, operación comercial y configuración.',
+    ],
+    outcome: 'Se adapta al modelo de negocio y a la identidad de cada empresa conservando una base técnica ya desarrollada.',
+  },
+  {
+    index: '02',
+    eyebrow: 'Operación física + nube',
+    title: 'SolidPOS',
+    summary: 'Punto de venta offline-first diseñado para continuar operando ante interrupciones de conectividad y sincronizarse posteriormente con la nube.',
+    points: [
+      'Operación de ventas local incluso con pérdida temporal de Internet.',
+      'Persistencia y sincronización diseñadas para evitar duplicaciones y pérdida de operación.',
+      'Dashboard administrativo en la nube para gestión y visibilidad del negocio.',
+      'Arquitectura preparada para evolucionar la operación sin depender permanentemente de la conexión.',
+    ],
+    outcome: 'La continuidad del punto de venta deja de depender de que la red esté disponible en cada transacción.',
+  },
+];
 
-  useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(items));
-  }, [items]);
+const lifecycle = [
+  ['Descubrir', 'Comprender el problema, las personas y el resultado que realmente importa.'],
+  ['Definir', 'Convertir la necesidad en requisitos, atributos, restricciones y criterios verificables.'],
+  ['Diseñar', 'Comparar alternativas, trade-offs, riesgos y reversibilidad antes de comprometer una solución.'],
+  ['Construir', 'Implementar cambios coherentes, trazables y con complejidad proporcional a la necesidad.'],
+  ['Comprobar', 'Verificar lo especificado y validar que lo construido resuelva el problema real.'],
+  ['Operar', 'Observar, recuperar, aprender y evolucionar utilizando evidencia de uso real.'],
+];
 
-  const addItem = (product: any) => {
-    setItems(prev => {
-      const existing = prev.find(i => i.id === product.id);
-      if (existing) {
-        return prev.map(i => i.id === product.id ? { ...i, quantity: i.quantity + 1, image: i.image || product.image || product.images?.[0] } : i);
-      }
-      return [...prev, { id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image || product.images?.[0] }];
-    });
-    setIsCartOpen(true);
-  };
+const capabilities = [
+  {
+    title: 'Soluciones de software',
+    body: 'Partimos de una necesidad real y la convertimos en un sistema con alcance, criterios de calidad, arquitectura y validación explícitos.',
+  },
+  {
+    title: 'Adaptación de productos',
+    body: 'Nuestros productos existentes pueden adaptarse al proceso, identidad y restricciones de una operación concreta sin reconstruir lo que ya está resuelto.',
+  },
+  {
+    title: 'Arquitectura y modernización',
+    body: 'Evolucionamos sistemas existentes justificando cada cambio mediante riesgo, costo, atributos de calidad y capacidad de reversión.',
+  },
+  {
+    title: 'Validación y operación',
+    body: 'Pruebas, gates, observabilidad, diagnóstico reproducible y despliegues verificables para que el resultado sea demostrable y mantenible.',
+  },
+];
 
-  const removeItem = (id: string) => setItems(prev => prev.filter(i => i.id !== id));
-  const updateQuantity = (id: string, qty: number) => {
-    if (qty < 1) return removeItem(id);
-    setItems(prev => prev.map(i => i.id === id ? { ...i, quantity: qty } : i));
-  };
-  const clearCart = () => setItems([]);
-
-  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
+function ArrowIcon() {
   return (
-    <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, total, isCartOpen, setIsCartOpen }}>
-      {children}
-    </CartContext.Provider>
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="icon icon-arrow">
+      <path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-export function useCart() {
-  const ctx = React.useContext(CartContext);
-  if (!ctx) throw new Error('useCart must be inside CartProvider');
-  return ctx;
-}
-
-function StoreCreationForm({ onCreated }: { onCreated: () => void }) {
-  const apiClient = useApiClient();
-  const [name, setName] = useState('');
-  const createStore = useMutation({
-    mutationFn: (storeName: string) => apiClient.post('/stores', { name: storeName }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-store'] });
-      onCreated();
-    },
-  });
-
+function CheckIcon() {
   return (
-    <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center p-8">
-      <div className="bg-white p-10 rounded-[32px] border border-[#F0EFE9] text-center shadow-sm max-w-md w-full">
-        <h1 className="font-serif text-3xl text-[var(--color-text)] mb-2">Crea tu Tienda</h1>
-        <p className="text-[var(--color-secondary)] text-sm mb-8">Configura tu tienda para empezar a vender.</p>
-        <form onSubmit={(e) => { e.preventDefault(); createStore.mutate(name); }}>
-          <input
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Nombre de la Tienda"
-            className="w-full mb-6 p-3 rounded-xl border border-[#E5E5E1] bg-[var(--color-background)] outline-none focus:border-[var(--color-primary)] transition-colors"
-          />
-          <button 
-            type="submit" 
-            disabled={createStore.isPending}
-            className="w-full bg-[var(--color-primary)] text-white font-bold text-sm px-6 py-3 rounded-xl hover:bg-[#5a5e4d] transition-colors disabled:opacity-50"
-          >
-            {createStore.isPending ? 'Creating...' : 'Crear Tienda'}
-          </button>
-        </form>
-      </div>
-    </div>
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="icon">
+      <path d="m4 10.5 3.5 3.5L16 5.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-function AdminProtectedRoute({ children }: { children: React.ReactNode }) {
-  const apiClient = useApiClient();
-  const { role } = useAuth();
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['admin-store'],
-    queryFn: () => apiClient.get('/admin/store'),
-    enabled: role === 'admin'
-  });
-
-  if (role !== 'admin') {
-    return <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center text-red-500">Acceso Denegado. Solo administradores.</div>;
-  }
-
-  if (isLoading) return <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center">Cargando administración...</div>;
-  if (error) return <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center text-red-500">Error al cargar la información de la tienda.</div>;
-
-  if (data && !data.hasStore) {
-    return <StoreCreationForm onCreated={() => queryClient.invalidateQueries({ queryKey: ['admin-store'] })} />;
-  }
-
-  return <>{children}</>;
-}
-
-// --- Placeholders for Pages ---
-
-export function CartDrawer({ storeId, themeColor, buttonColor }: { storeId?: string, themeColor: string, buttonColor?: string }) {
-  const { items, removeItem, updateQuantity, total, isCartOpen, setIsCartOpen } = useCart();
-  const { isSignedIn } = useAuth();
-  
-  const [couponCode, setCouponCode] = React.useState('');
-  const [appliedCoupon, setAppliedCoupon] = React.useState<any | null>(null);
-  
-  const checkout = useCheckout(storeId);
-
-  if (!isCartOpen) return null;
-
-    let currentDiscount = 0;
-  let isCouponActive = false;
-  if (appliedCoupon) {
-    if (!appliedCoupon.min_order_amount || total >= appliedCoupon.min_order_amount) {
-      isCouponActive = true;
-      if (appliedCoupon.discount_type === 'percentage') {
-        currentDiscount = (total * appliedCoupon.discount_value) / 100;
-      } else {
-        currentDiscount = appliedCoupon.discount_value;
-      }
-    }
-  }
-  const finalTotal = Math.max(0, total - currentDiscount);
-
+function MenuIcon({ open }: { open: boolean }) {
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={() => setIsCartOpen(false)}></div>
-      <div className="relative w-full max-w-md bg-[#050505] border-l border-white/10 h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300 text-[#ededed]">
-        <div className="p-6 border-b border-white/10 flex justify-between items-center">
-          <h2 className="font-mono text-xl font-bold tracking-tight">Tu Carrito</h2>
-          <button onClick={() => setIsCartOpen(false)} className="text-white/50 hover:text-white transition-colors text-xl">&times;</button>
-        </div>
-        <div className="flex-1 overflow-auto p-6 flex flex-col gap-6">
-          {items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full gap-4 opacity-50">
-              <span className="material-symbols-outlined text-4xl font-light">shopping_bag</span>
-              <p className="font-mono text-sm">Tu carrito está vacío.</p>
-            </div>
-          ) : items.map(item => (
-            <div key={item.id} className="flex gap-4 items-center group">
-              {item.image ? (
-                <img src={item.image} alt={item.name}  className="w-16 h-16 object-cover rounded-lg border border-white/10" loading="lazy" />
-              ) : (
-                <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-lg flex items-center justify-center">
-                  <span className="material-symbols-outlined text-white/20">terminal</span>
-                </div>
-              )}
-              <div className="flex-1">
-                <h4 className="font-semibold text-sm text-white">{item.name}</h4>
-                <p className="text-white/50 text-xs mt-1 font-mono">MXN $${item.price.toFixed(2)}</p>
-                <div className="flex items-center gap-3 mt-3">
-                  <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="w-6 h-6 flex items-center justify-center border border-white/20 rounded text-white/70 hover:bg-white/10 transition-colors hover:text-white">-</button>
-                  <span className="text-xs font-mono font-medium w-4 text-center">{item.quantity}</span>
-                  <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="w-6 h-6 flex items-center justify-center border border-white/20 rounded text-white/70 hover:bg-white/10 transition-colors hover:text-white">+</button>
-                </div>
-              </div>
-              <button onClick={() => removeItem(item.id)} className="text-white/20 hover:text-red-400 transition-colors p-2">
-                <span className="material-symbols-outlined text-xl">delete</span>
-              </button>
-            </div>
-          ))}
-        </div>
-        {items.length > 0 && (
-          <div className="p-6 border-t border-white/10 bg-black flex flex-col gap-4">
-            <div className="flex gap-2">
-              <input 
-                type="text" 
-                placeholder="CÓDIGO_PROMOCIONAL" 
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                className="flex-1 bg-[#111] border border-white/20 text-white rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:border-white/50"
-                id="coupon-input"
-              />
-              <button 
-                onClick={async () => {
-                  if (!couponCode) return;
-                  try {
-                    const res = await fetch('/api/coupons/validate', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ code: couponCode, storeId, orderTotal: total })
-                    });
-                    const data = await res.json();
-                    if (data.error) {
-                      alert(data.error);
-                      setAppliedCoupon(null);
-                    } else {
-                      setAppliedCoupon(data.coupon);
-                    }
-                  } catch (e) {
-                    alert('Error al validar el cupón');
-                  }
-                }}
-                className="px-4 py-2 bg-white/10 text-white rounded-lg text-xs font-medium hover:bg-white/20 transition-colors"
-              >
-                Aplicar
-              </button>
-            </div>
-            
-            <div className="flex flex-col gap-1 border-b border-white/10 pb-4">
-              <div className="flex justify-between text-white/60 text-sm">
-                <span>Subtotal</span>
-                <span className="font-mono">MXN $${total.toFixed(2)}</span>
-              </div>
-              {isCouponActive && appliedCoupon && (
-                <div className="flex justify-between text-green-400 text-sm">
-                  <span>Descuento (${appliedCoupon.code})</span>
-                  <span className="font-mono">-MXN $${currentDiscount.toFixed(2)}</span>
-                </div>
-              )}
-            </div>
-            <div className="flex justify-between items-center font-bold text-lg text-white">
-              <span>Total</span>
-              <span className="font-mono">MXN $${finalTotal.toFixed(2)}</span>
-            </div>
-            
-            <div className="mt-2">
-              {!isSignedIn ? (
-                <SignInButton mode="modal">
-                  <button className="w-full bg-white text-black font-medium py-3 rounded-lg hover:bg-white/90 transition-colors">
-                    Iniciar Sesión para Continuar
-                  </button>
-                </SignInButton>
-              ) : (
-                <button 
-                  onClick={() => checkout.mutate(items)}
-                  disabled={checkout.isPending}
-                  className="w-full bg-white text-black font-medium py-3 rounded-lg hover:bg-white/90 disabled:opacity-50 transition-colors"
-                >
-                  {checkout.isPending ? 'Procesando...' : 'Proceder al Pago'}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+    <span className={`menu-icon ${open ? 'is-open' : ''}`} aria-hidden="true">
+      <span />
+      <span />
+    </span>
   );
 }
-
-function AdminLayout() { 
-  const { user } = useUser();
-  const location = useLocation();
-
-  const navItemClass = (path: string) => {
-    const isActive = location.pathname === path;
-    return `px-4 py-3 rounded-xl text-sm font-medium md:mb-1 whitespace-nowrap transition-all cursor-pointer block ${isActive ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-primary)] hover:bg-gray-50'}`;
-  };
-
-  return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[var(--color-background)] font-sans text-[var(--color-text)]">
-      <aside className="w-full md:w-[260px] md:min-h-screen bg-white border-b md:border-b-0 md:border-r border-[#E5E5E1] py-6 md:py-10 px-6 flex flex-col shrink-0">
-        <div className="mb-12">
-          <h1 className="font-serif text-2xl font-bold text-[var(--color-primary)]">Terra & Tide</h1>
-          <p className="text-[10px] uppercase tracking-widest opacity-50 font-bold mt-1">Store Management v.1.0</p>
-        </div>
-        <nav className="flex-1 flex flex-row overflow-x-auto md:flex-col md:overflow-visible gap-2 md:gap-0 pb-2 md:pb-0">
-          <Link to="/admin" className={navItemClass('/admin')}>Dashboard</Link>
-          <Link to="/admin/products" className={navItemClass('/admin/products')}>Productos</Link>
-          <Link to="/admin/categories" className={navItemClass('/admin/categories')}>Categorías</Link>
-          <Link to="/admin/coupons" className={navItemClass('/admin/coupons')}>Cupones</Link>
-          <Link to="/admin/orders" className={navItemClass('/admin/orders')}>Pedidos</Link>
-          <Link to="/admin/customers" className={navItemClass('/admin/customers')}>Clientes</Link>
-          <Link to="/admin/settings" className={navItemClass('/admin/settings')}>Configuración</Link>
-        </nav>
-        <div className="mt-auto pt-6 border-t border-[#E5E5E1]">
-          <div className="flex items-center gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[var(--color-secondary)]"></div>
-                <div>
-                  <p className="text-sm font-bold">{user?.fullName || 'Elena Moss'}</p>
-                  <p className="text-[11px] opacity-60">Store Owner • {user?.id?.slice(0,8) || 'Admin'}</p>
-                </div>
-              </div>
-          </div>
-        </div>
-      </aside>
-      <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <header className="h-auto min-h-[5rem] px-4 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E1] bg-white/30 shrink-0">
-          <h2 className="font-serif text-xl">Dashboard Overview</h2>
-          <div className="flex gap-4">
-            <button onClick={() => {
-              toast.promise(queryClient.invalidateQueries(), {
-                loading: 'Syncing catalog...',
-                success: 'Catalog synced successfully!',
-                error: 'Failed to sync catalog'
-              });
-            }} className="px-4 py-2 bg-white border border-[#E5E5E1] rounded-full text-xs font-bold hover:bg-gray-50 transition-colors">Sync Catalog</button>
-            <button onClick={() => window.open('/', '_blank')} className="px-6 py-2 bg-[var(--color-primary)] text-white rounded-full text-xs font-bold shadow-lg shadow-[var(--color-primary)]/20 hover:bg-[#5a5e4d] transition-colors">View Live Store</button>
-          </div>
-        </header>
-        <div className="flex-1 overflow-auto">
-          <Outlet />
-        </div>
-      </main>
-    </div>
-  );
-}
-
 
 export default function App() {
-  const routerContent = (
-    <BrowserRouter>
-      <CartProvider>
-        <Routes>
-          {/* Public Storefront */}
-          <Route path="/" element={<HomePage />} />
-          <Route path="/recover" element={<RecoverCartPage />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          <Route path="/privacy" element={<PrivacyPolicyPage />} />
-          <Route path="/terms" element={<TermsAndConditionsPage />} />
-          <Route path="/returns" element={<ReturnPolicyPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/sign-in/*" element={<SignIn />} />
-          <Route path="/sign-up/*" element={<SignUp />} />
-          <Route path="*" element={<NotFoundPage />} />
-  
-          <Route path="/product/:id" element={<ProductDetailPage />} />
-        <Route path="/soluciones/ecommerce-core" element={<EcommerceCorePage />} />
-          <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/track" element={<TrackOrderPage />} />
-          <Route path="/my-orders" element={<MyOrdersPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/wishlist" element={<WishlistPage />} />
-          
-          {/* Admin Panel */}
-          <Route path="/admin" element={
-            <>
-              <SignedIn>
-                <AdminProtectedRoute>
-                  <AdminLayout />
-                </AdminProtectedRoute>
-              </SignedIn>
-              <SignedOut><RedirectToSignIn /></SignedOut>
-            </>
-          }>
-            <Route index element={<AdminDashboard />} />
-            <Route path="products" element={<ProductsPage />} />
-            <Route path="categories" element={<AdminCategoriesPage />} />
-            <Route path="coupons" element={<CouponsPage />} />
-            <Route path="orders" element={<AdminOrdersPage />} />
-            <Route path="customers" element={<AdminCustomersPage />} />
-            <Route path="settings" element={<AdminSettingsPage />} />
-          </Route>
-        </Routes>
-      </CartProvider>
-      <CookieConsent />
-    </BrowserRouter>
-  );
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [contactState, setContactState] = useState<ContactState>('idle');
+  const [contactMessage, setContactMessage] = useState('');
+  const year = useMemo(() => new Date().getFullYear(), []);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  async function handleContact(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const payload = {
+      name: String(formData.get('name') || '').trim(),
+      email: String(formData.get('email') || '').trim(),
+      company: String(formData.get('company') || '').trim(),
+      message: String(formData.get('message') || '').trim(),
+    };
+
+    setContactState('sending');
+    setContactMessage('');
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || 'No fue posible enviar la solicitud.');
+
+      setContactState('success');
+      setContactMessage('Solicitud recibida. El equipo de SolidBit podrá continuar la conversación desde aquí.');
+      form.reset();
+    } catch (error) {
+      setContactState('error');
+      setContactMessage(error instanceof Error ? error.message : 'No fue posible enviar la solicitud.');
+    }
+  }
 
   return (
-    <HelmetProvider>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          {routerContent}
-          <Toaster position="bottom-right" />
-          <AuthModalProvider>{null}</AuthModalProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
-    </HelmetProvider>
+    <div className="site-shell">
+      <header className="site-header">
+        <div className="container nav-wrap">
+          <a className="brand" href="#inicio" aria-label="SolidBit, inicio" onClick={closeMenu}>
+            <img className="brand-logo" src="/solidbitlogoblack.png" alt="" />
+            <span>SolidBit</span>
+          </a>
+
+          <nav className={`nav-links ${menuOpen ? 'is-open' : ''}`} aria-label="Navegación principal">
+            <a href="#empresa" onClick={closeMenu}>Empresa</a>
+            <a href="#productos" onClick={closeMenu}>Productos</a>
+            <a href="#filosofia" onClick={closeMenu}>Filosofía</a>
+            <a href="#metodologia" onClick={closeMenu}>Metodología</a>
+            <a href="#contacto" className="nav-cta" onClick={closeMenu}>Hablemos</a>
+          </nav>
+
+          <button
+            className="menu-button"
+            type="button"
+            aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((value) => !value)}
+          >
+            <MenuIcon open={menuOpen} />
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section id="inicio" className="hero section">
+          <div className="hero-grid container">
+            <div className="hero-copy reveal">
+              <div className="eyebrow"><span className="eyebrow-dot" /> Ingeniería de software orientada a resultados</div>
+              <h1>Software de calidad para <span>operar y crecer.</span></h1>
+              <p className="hero-lead">
+                SolidBit diseña, construye y evoluciona soluciones de software para empresas. Convertimos necesidades reales en sistemas mantenibles, verificables y preparados para evolucionar.
+              </p>
+              <div className="hero-actions">
+                <a className="button button-primary" href="#productos">Conoce nuestras soluciones <ArrowIcon /></a>
+                <a className="button button-secondary" href="#contacto">Presenta una necesidad</a>
+              </div>
+              <div className="hero-proof" aria-label="Principios resumidos">
+                <span><CheckIcon /> Necesidad antes que tecnología</span>
+                <span><CheckIcon /> Calidad verificable</span>
+                <span><CheckIcon /> Decisiones trazables</span>
+              </div>
+            </div>
+
+            <div className="hero-system" aria-label="Flujo de ingeniería SolidBit">
+              <div className="system-orbit orbit-one" />
+              <div className="system-orbit orbit-two" />
+              <div className="system-core">
+                <span className="core-kicker">SOLIDBIT</span>
+                <strong>calidad</strong>
+                <span>con propósito</span>
+              </div>
+              <div className="system-node node-a"><span>01</span> Necesidad</div>
+              <div className="system-node node-b"><span>02</span> Producto</div>
+              <div className="system-node node-c"><span>03</span> Evidencia</div>
+              <div className="system-node node-d"><span>04</span> Evolución</div>
+            </div>
+          </div>
+        </section>
+
+        <section className="signal-strip" aria-label="Proceso esencial SolidBit">
+          <div className="container signal-flow">
+            {['Comprender', 'Justificar', 'Diseñar', 'Construir', 'Comprobar', 'Aprender'].map((item, index) => (
+              <div className="signal-item" key={item}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <strong>{item}</strong>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="empresa" className="section company-section">
+          <div className="container company-grid">
+            <div>
+              <p className="section-kicker">SolidBit</p>
+              <h2>Construimos soluciones. El criterio define cómo.</h2>
+            </div>
+            <div className="company-copy">
+              <p className="company-lead">
+                Somos una empresa de desarrollo de software enfocada en resolver problemas de operación y crecimiento con productos propios y soluciones adaptables a cada negocio.
+              </p>
+              <p>
+                No vendemos complejidad por sí misma. Antes de decidir una arquitectura, una tecnología o una automatización, identificamos qué necesidad debe satisfacerse, qué atributos importan y qué evidencia permitirá comprobar el resultado.
+              </p>
+              <div className="company-values">
+                <span>Calidad antes que apariencia de avance.</span>
+                <span>Simplicidad mientras satisfaga la necesidad.</span>
+                <span>Responsabilidad sobre cada decisión.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="productos" className="section products-section">
+          <div className="container">
+            <div className="section-heading split-heading">
+              <div>
+                <p className="section-kicker">Productos</p>
+                <h2>Dos soluciones construidas para problemas concretos.</h2>
+              </div>
+              <p>
+                Cada producto representa una base tecnológica completa que puede adaptarse al contexto de una empresa sin obligarla a empezar desde una hoja en blanco.
+              </p>
+            </div>
+
+            <div className="products-grid">
+              {products.map((product) => (
+                <article className="product-card" key={product.title}>
+                  <div className="product-head">
+                    <span className="product-index">{product.index}</span>
+                    <span className="product-eyebrow">{product.eyebrow}</span>
+                  </div>
+                  <h3>{product.title}</h3>
+                  <p className="product-summary">{product.summary}</p>
+                  <div className="product-points">
+                    {product.points.map((point) => (
+                      <span key={point}><CheckIcon /> {point}</span>
+                    ))}
+                  </div>
+                  <div className="product-outcome">
+                    <span>Resultado</span>
+                    <p>{product.outcome}</p>
+                  </div>
+                  <a href="#contacto" className="product-link">Solicitar información <ArrowIcon /></a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="filosofia" className="section philosophy-section">
+          <div className="container">
+            <div className="section-heading split-heading">
+              <div>
+                <p className="section-kicker">Nuestra filosofía</p>
+                <h2>La calidad no se declara. Se diseña y se comprueba.</h2>
+              </div>
+              <p>
+                Nuestra forma de trabajar busca que cada pieza del sistema pueda explicar por qué existe, qué riesgo controla y qué evidencia demuestra que cumple su función.
+              </p>
+            </div>
+
+            <div className="principles-grid">
+              {principles.map((principle) => (
+                <article className="principle-card" key={principle.number}>
+                  <div className="principle-number">{principle.number}</div>
+                  <h3>{principle.title}</h3>
+                  <p>{principle.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section decision-section">
+          <div className="container decision-grid">
+            <div className="decision-copy">
+              <p className="section-kicker">Modelo de decisión</p>
+              <h2>La tecnología aparece al final de una cadena de razonamiento.</h2>
+              <p>
+                Una herramienta puede ser excelente y aun así ser incorrecta para un problema concreto. Por eso separamos necesidad, atributos, restricciones, riesgo y alternativas antes de comprometer una implementación.
+              </p>
+              <div className="decision-note">
+                <span>Regla</span>
+                <p>La profundidad del análisis debe ser proporcional al impacto, incertidumbre y costo de revertir una decisión.</p>
+              </div>
+            </div>
+
+            <div className="decision-diagram" aria-label="Necesidad a evidencia">
+              {[
+                ['Necesidad', '¿Qué problema merece resolverse?'],
+                ['Atributos', '¿Qué propiedades necesita la solución?'],
+                ['Restricciones', '¿Dentro de qué límites debemos decidir?'],
+                ['Alternativas', '¿Qué opciones satisfacen el contexto?'],
+                ['Decisión', '¿Qué trade-off aceptamos y por qué?'],
+                ['Evidencia', '¿Cómo demostraremos que funcionó?'],
+              ].map(([title, body], index) => (
+                <div className="diagram-step" key={title}>
+                  <div className="step-index">{index + 1}</div>
+                  <div><strong>{title}</strong><span>{body}</span></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="metodologia" className="section lifecycle-section">
+          <div className="container">
+            <div className="section-heading">
+              <p className="section-kicker">Metodología SolidBit</p>
+              <h2>Un ciclo de vida pensado para decidir, comprobar y aprender.</h2>
+              <p className="section-intro">
+                Las etapas no son casillas administrativas. Cada una reduce una forma distinta de incertidumbre y deja conocimiento suficiente para que la siguiente decisión parta de un estado confiable.
+              </p>
+            </div>
+
+            <div className="lifecycle-grid">
+              {lifecycle.map(([title, body], index) => (
+                <article className="lifecycle-card" key={title}>
+                  <div className="lifecycle-top">
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <div className="lifecycle-line" />
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+
+            <div className="loop-panel">
+              <div className="loop-copy">
+                <span className="loop-label">El ciclo operativo</span>
+                <h3>PASS no es una declaración. Es una conclusión.</h3>
+                <p>Cuando la evidencia no cumple los criterios, no maquillamos la prueba ni avanzamos por inercia: conservamos el fallo, diagnosticamos, corregimos y volvemos a verificar.</p>
+              </div>
+              <div className="loop-visual" aria-label="Ciclo PASS o diagnóstico">
+                <div className="loop-row">
+                  <span>Objetivo</span><i>→</i><span>Implementación</span><i>→</i><span>Verificación</span>
+                </div>
+                <div className="loop-branch">
+                  <div className="loop-pass"><strong>PASS</strong><small>Nueva baseline</small></div>
+                  <div className="loop-fail"><strong>FAIL</strong><small>Diagnosticar → corregir → repetir</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="capacidades" className="section capabilities-section">
+          <div className="container">
+            <div className="section-heading split-heading">
+              <div>
+                <p className="section-kicker">Qué hacemos</p>
+                <h2>De una necesidad al software que la sostiene.</h2>
+              </div>
+              <p>
+                Podemos partir de un producto existente, adaptar nuestras soluciones o diseñar una nueva cuando el problema realmente lo requiere.
+              </p>
+            </div>
+
+            <div className="capabilities-grid">
+              {capabilities.map((capability, index) => (
+                <article className="capability-card" key={capability.title}>
+                  <span>0{index + 1}</span>
+                  <h3>{capability.title}</h3>
+                  <p>{capability.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section proof-section">
+          <div className="container proof-grid">
+            <div>
+              <p className="section-kicker">Caso interno</p>
+              <h2>La metodología también se aplica a SolidBit.</h2>
+            </div>
+            <div className="proof-copy">
+              <p>
+                Esta landing parte de un ecommerce completo de la propia empresa. Cuando cambió su necesidad, no conservamos pagos, carrito, autenticación y administración dentro del sitio corporativo solo porque ya existían: redefinimos la superficie según el nuevo propósito.
+              </p>
+              <p>
+                El resultado es también una prueba del método: primero se corrige la necesidad, después se decide qué conservar, qué retirar y cómo demostrar que la nueva solución funciona.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="contacto" className="section contact-section">
+          <div className="container contact-grid">
+            <div className="contact-copy">
+              <p className="section-kicker">Hablemos de tu operación</p>
+              <h2>No necesitas llegar con la tecnología decidida.</h2>
+              <p>
+                Cuéntanos qué quieres conseguir, qué te está limitando y qué no puedes permitirte perder. Desde ahí determinamos si uno de nuestros productos encaja o si la necesidad requiere una solución diferente.
+              </p>
+              <div className="contact-points">
+                <span><CheckIcon /> Ecommerce completo adaptable</span>
+                <span><CheckIcon /> SolidPOS offline-first</span>
+                <span><CheckIcon /> Desarrollo y evolución de software</span>
+              </div>
+            </div>
+
+            <form className="contact-form" onSubmit={handleContact}>
+              <div className="form-row">
+                <label>
+                  <span>Nombre</span>
+                  <input name="name" autoComplete="name" required maxLength={120} placeholder="Tu nombre" />
+                </label>
+                <label>
+                  <span>Correo</span>
+                  <input name="email" type="email" autoComplete="email" required maxLength={180} placeholder="nombre@empresa.com" />
+                </label>
+              </div>
+              <label>
+                <span>Empresa <em>opcional</em></span>
+                <input name="company" autoComplete="organization" maxLength={160} placeholder="Tu organización" />
+              </label>
+              <label>
+                <span>¿Qué necesitas resolver?</span>
+                <textarea name="message" required minLength={20} maxLength={4000} rows={6} placeholder="Describe el problema, el resultado que buscas y cualquier restricción importante." />
+              </label>
+              <button className="button button-primary submit-button" type="submit" disabled={contactState === 'sending'}>
+                {contactState === 'sending' ? 'Enviando…' : 'Presentar necesidad'}
+                {contactState !== 'sending' && <ArrowIcon />}
+              </button>
+              {contactMessage && (
+                <p className={`form-status ${contactState}`} role="status">{contactMessage}</p>
+              )}
+              <p className="form-hint">Las credenciales del canal de contacto permanecen exclusivamente del lado del servidor.</p>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="container footer-grid">
+          <div className="footer-brand">
+            <a className="brand" href="#inicio" aria-label="SolidBit, inicio">
+              <img className="brand-logo" src="/solidbitlogoblack.png" alt="" />
+              <span>SolidBit</span>
+            </a>
+            <p>Soluciones de software construidas con criterio, calidad y evidencia.</p>
+          </div>
+          <div className="footer-links">
+            <a href="#productos">Productos</a>
+            <a href="#filosofia">Filosofía</a>
+            <a href="#metodologia">Metodología</a>
+            <a href="#contacto">Contacto</a>
+          </div>
+          <p className="footer-copy">© {year} SolidBit. Ingeniería de software con propósito.</p>
+        </div>
+      </footer>
+    </div>
   );
 }
