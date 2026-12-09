@@ -47,10 +47,10 @@ async function run() {
     if (!home.ok) {
       throw new Error(`Landing expected 200, received ${home.status}`);
     }
-    for (const marker of ['SolidBit', 'Ecommerce completo', 'SolidPOS']) {
-      if (!html.includes(marker)) throw new Error(`Landing is missing marker: ${marker}`);
+    for (const marker of ['SolidBit', 'ecommerce', 'landing pages', 'WhatsApp', 'Instagram', 'Facebook', 'CRM', 'SolidPOS']) {
+      if (!html.toLowerCase().includes(marker.toLowerCase())) throw new Error(`Landing is missing marker: ${marker}`);
     }
-    console.log('[PASS] GET / serves company + products landing');
+    console.log('[PASS] GET / serves company + services metadata');
 
     for (const asset of ['/server.cjs', '/server.cjs.map']) {
       const response = await fetch(baseUrl + asset);

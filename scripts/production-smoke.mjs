@@ -60,11 +60,11 @@ async function run() {
   const html = await home.text();
   if (!home.ok) throw new Error(`Landing returned ${home.status}`);
 
-  const markers = ['SolidBit', 'Ecommerce completo', 'SolidPOS'];
+  const markers = ['SolidBit', 'ecommerce', 'landing pages', 'WhatsApp', 'Instagram', 'Facebook', 'CRM', 'SolidPOS'];
   for (const marker of markers) {
-    if (!html.includes(marker)) throw new Error(`Landing is missing production marker: ${marker}`);
+    if (!html.toLowerCase().includes(marker.toLowerCase())) throw new Error(`Landing is missing production marker: ${marker}`);
   }
-  console.log('[PASS] Production landing contains company and product markers');
+  console.log('[PASS] Production landing contains company and services metadata');
 
   const invalidContact = await fetch(`${productionUrl}/api/contact`, {
     method: 'POST',
