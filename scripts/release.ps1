@@ -5,7 +5,7 @@ param(
 
   [string]$Branch = "main",
   [string]$Remote = "origin",
-  [string]$ProductionUrl = "https://solidbit-production-ee93.up.railway.app",
+  [string]$ProductionUrl = "https://solidbit-production-c78f72d2.up.railway.app",
   [switch]$SkipProductionVerification
 )
 

@@ -109,7 +109,7 @@ El deploy sigue siendo activado automáticamente por el repositorio GitHub conec
 
 Producción actual:
 
-`https://solidbit-production-ee93.up.railway.app`
+`https://solidbit-production-c78f72d2.up.railway.app`
 
 El dominio propio puede sustituir esta URL posteriormente sin cambiar la arquitectura del producto.
 
