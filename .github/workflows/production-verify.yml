@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      PRODUCTION_URL: https://solidbit-production-ee93.up.railway.app
+      PRODUCTION_URL: https://solidbit-production-c78f72d2.up.railway.app
       EXPECTED_COMMIT_SHA: ${{ github.sha }}
     steps:
       - name: Checkout

@@ -1,5 +1,9 @@
 import { FormEvent, useMemo, useState } from 'react';
 
+const instagramUrl = 'https://www.instagram.com/solidbitmx/';
+const phoneUrl = 'tel:+526623492970';
+const phoneDisplay = '662 349 2970';
+
 type ContactState = 'idle' | 'sending' | 'success' | 'error';
 
 type Product = {
@@ -109,7 +113,7 @@ export default function App() {
       });
 
       const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body.error || 'No fue posible enviar la solicitud.');
+      if (!response.ok) throw new Error(response.status === 503 ? 'El formulario no está disponible en este momento. Puedes escribirnos por Instagram o llamarnos.' : body.error || 'No fue posible enviar la solicitud.');
 
       setContactState('success');
       setContactMessage('Recibimos tu consulta. Te responderemos al correo que nos dejaste.');
@@ -129,7 +133,7 @@ export default function App() {
             <span>SolidBit</span>
           </a>
 
-          <nav className={`nav-links ${menuOpen ? 'is-open' : ''}`} aria-label="Navegación principal">
+          <nav id="main-navigation" className={`nav-links ${menuOpen ? 'is-open' : ''}`} aria-label="Navegación principal">
             <a href="#empresa" onClick={closeMenu}>Empresa</a>
             <a href="#servicios" onClick={closeMenu}>Servicios</a>
             <a href="#productos" onClick={closeMenu}>Productos</a>
@@ -142,6 +146,7 @@ export default function App() {
             type="button"
             aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={menuOpen}
+            aria-controls="main-navigation"
             onClick={() => setMenuOpen((value) => !value)}
           >
             <MenuIcon open={menuOpen} />
@@ -153,7 +158,7 @@ export default function App() {
         <section id="inicio" className="hero section">
           <div className="hero-grid container">
             <div className="hero-copy reveal">
-              <div className="eyebrow"><span className="eyebrow-dot" /> Desarrollo de software</div>
+              <div className="eyebrow"><span className="eyebrow-dot" /> DESDE EMPALME, SONORA</div>
               <h1>Soluciones de software <span>para tu negocio.</span></h1>
               <p className="hero-lead">
                 Creamos tiendas en línea, landing pages, automatizaciones y CRM. Si tu negocio necesita algo distinto, también desarrollamos software a medida.
@@ -164,18 +169,18 @@ export default function App() {
               </div>
             </div>
 
-            <div className="hero-system" aria-hidden="true">
-              <div className="system-orbit orbit-one" />
-              <div className="system-orbit orbit-two" />
-              <div className="system-core">
-                <span className="core-kicker">SOLIDBIT</span>
-                <strong>Software</strong>
-                <span>para negocios</span>
-              </div>
-              <div className="system-node node-a"><span>01</span> E-commerce</div>
-              <div className="system-node node-b"><span>02</span> Landing pages</div>
-              <div className="system-node node-c"><span>03</span> Redes sociales</div>
-              <div className="system-node node-d"><span>04</span> CRM</div>
+            <div className="hero-art" aria-hidden="true">
+              <svg viewBox="0 0 440 450" preserveAspectRatio="xMidYMid slice" focusable="false">
+                <rect width="440" height="450" fill="#eadfcd" />
+                <circle cx="301" cy="149" r="86" fill="#edb37a" />
+                <path fill="#aeaa98" d="M0 312L114 195l74 74 97-111 155 137v155H0z" />
+                <path fill="#666b69" d="M440 270L340 187l-76 47-55 89 116-36 115 23z" />
+                <path fill="#f8f0de" d="M0 324l114-129 13 83 61-9-89 69z" />
+                <path fill="#263dd0" d="M0 378l122-49 84 49 110-88 124 48v112H0z" />
+                <path fill="#202534" d="M0 423l132-28 93 55H0zM282 450l105-71 53 14v57z" />
+                <path d="M109 450l50-32 38-6 22-24m-51 62 42-28 36-12 23-25" stroke="#f4ebda" strokeWidth="2" fill="none" />
+              </svg>
+              <span className="art-label">SOLIDBIT / SONORA</span>
             </div>
           </div>
         </section>
@@ -285,6 +290,10 @@ export default function App() {
               <p>
                 Dinos qué quieres resolver y qué herramientas usas hoy. Así podemos proponerte un alcance que tenga sentido para tu negocio.
               </p>
+              <div className="contact-channels">
+                <a className="button button-primary" href={instagramUrl}>Instagram · @solidbitmx <ArrowIcon /></a>
+                <a className="button button-secondary" href={phoneUrl}>Llamar al {phoneDisplay}</a>
+              </div>
             </div>
 
             <form className="contact-form" onSubmit={handleContact}>
@@ -333,6 +342,8 @@ export default function App() {
             <a href="#servicios">Servicios</a>
             <a href="#metodologia">Metodología</a>
             <a href="#contacto">Contacto</a>
+            <a href={instagramUrl}>Instagram</a>
+            <a href={phoneUrl}>{phoneDisplay}</a>
           </div>
           <p className="footer-copy">© {year} SolidBit.</p>
         </div>
