@@ -40,8 +40,8 @@ const products: Product[] = [
 ];
 
 const lifecycle = [
-  ['Alcance', 'Revisamos cómo trabajas hoy y acordamos qué debe hacer el sistema antes de empezar.'],
-  ['Desarrollo y pruebas', 'Construimos y probamos los flujos con ejemplos de tu operación.'],
+  ['Alcance y tiempos', 'Revisamos cómo trabajas hoy. Con las funciones, los accesos y las integraciones definidos, te damos una cotización y un plazo estimado antes de empezar.'],
+  ['Desarrollo y pruebas', 'Si el proyecto se divide en etapas, revisamos los avances contigo. Probamos las funciones con ejemplos de tu operación.'],
   ['Entrega', 'Revisamos el sistema contigo y acordamos cómo se atenderán el soporte y los cambios.'],
 ];
 
@@ -50,6 +50,8 @@ const services = [
   { title: 'Landing pages', body: 'Presenta tu negocio o un servicio en una página pensada para celular, con una forma clara de pedir información o una cotización.' },
   { title: 'Automatización de redes sociales', body: 'Automatiza respuestas y toma de pedidos en WhatsApp, Instagram y Facebook Messenger. El equipo puede tomar la conversación cuando haga falta.' },
   { title: 'CRM a medida', body: 'Organiza contactos, conversaciones y pendientes en un panel. Consulta qué se habló con cada cliente y a quién le toca darle seguimiento.' },
+  { title: 'Desarrollo de software a medida', body: 'Creamos herramientas para tareas que hoy haces en hojas de cálculo o por mensajes: control de inventario, registro de ventas o reportes internos, por ejemplo.' },
+  { title: 'Integraciones y mejoras', body: 'Conectamos sistemas que ya usas, como una tienda en línea y un sistema de inventario. También podemos mejorar una parte de tu software sin reemplazar todo.' },
 ];
 
 function ArrowIcon() {
@@ -154,7 +156,7 @@ export default function App() {
               <div className="eyebrow"><span className="eyebrow-dot" /> Desarrollo de software</div>
               <h1>Soluciones de software <span>para tu negocio.</span></h1>
               <p className="hero-lead">
-                Creamos tiendas en línea y landing pages, automatizamos la atención en redes sociales y desarrollamos CRM para dar seguimiento a tus clientes.
+                Creamos tiendas en línea, landing pages, automatizaciones y CRM. Si tu negocio necesita algo distinto, también desarrollamos software a medida.
               </p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#servicios">Ver servicios <ArrowIcon /></a>
@@ -186,7 +188,7 @@ export default function App() {
                 <h2>Soluciones para tu negocio</h2>
               </div>
               <p>
-                Puedes comenzar con una página, automatizar un canal o conectar varias herramientas según lo que necesites.
+                Puedes empezar con un solo servicio. Si ya tienes un sistema, revisamos cómo aprovecharlo.
               </p>
             </div>
 
@@ -210,7 +212,7 @@ export default function App() {
             </div>
             <div className="company-copy">
               <p className="company-lead">Somos una empresa de desarrollo de software. Adaptamos nuestras herramientas a la forma en que tu negocio vende, toma pedidos y atiende clientes.</p>
-              <p>Si ya usas un sistema, revisamos qué se puede aprovechar antes de proponer un reemplazo.</p>
+              <p>Usamos herramientas como ChatGPT y Antigravity para apoyarnos al programar y preparar pruebas. Las decisiones de diseño, la revisión del código y las pruebas de entrega quedan a cargo de SolidBit.</p>
             </div>
           </div>
         </section>
