@@ -211,8 +211,8 @@ export default function App() {
               <h2>Quiénes somos</h2>
             </div>
             <div className="company-copy">
-              <p className="company-lead">Somos una empresa de desarrollo de software. Adaptamos nuestras herramientas a la forma en que tu negocio vende, toma pedidos y atiende clientes.</p>
-              <p>Usamos herramientas como ChatGPT y Antigravity para apoyarnos al programar y preparar pruebas. Las decisiones de diseño, la revisión del código y las pruebas de entrega quedan a cargo de SolidBit.</p>
+              <p className="company-lead">En SolidBit desarrollamos software para negocios. Podemos crear un sistema desde cero o mejorar el que ya usas.</p>
+              <p>Antes de entregar, probamos el sistema contigo usando ejemplos de tu operación: una compra en línea, un pedido por WhatsApp o el seguimiento de un cliente.</p>
             </div>
           </div>
         </section>
