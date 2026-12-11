@@ -91,37 +91,25 @@ export default function App() {
 
   const closeMenu = () => setMenuOpen(false);
 
-  async function handleContact(event: FormEvent<HTMLFormElement>) {
+  function handleContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const payload = {
-      name: String(formData.get('name') || '').trim(),
-      email: String(formData.get('email') || '').trim(),
-      company: String(formData.get('company') || '').trim(),
-      message: String(formData.get('message') || '').trim(),
-    };
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get('name') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const company = String(formData.get('company') || '').trim();
+    const message = String(formData.get('message') || '').trim();
+    const whatsappMessage = [
+      `Hola, soy ${name}.`,
+      `Mi correo es ${email}.`,
+      company ? `Mi empresa es ${company}.` : '',
+      '',
+      `Necesito resolver: ${message}`,
+    ].filter(Boolean).join('\\n');
+    const whatsappUrl = `https://wa.me/526623492970?text=${encodeURIComponent(whatsappMessage)}`;
 
-    setContactState('sending');
-    setContactMessage('');
-
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(response.status === 503 ? 'El formulario no está disponible en este momento. Puedes escribirnos por Instagram o llamarnos.' : body.error || 'No fue posible enviar la solicitud.');
-
-      setContactState('success');
-      setContactMessage('Recibimos tu consulta. Te responderemos al correo que nos dejaste.');
-      form.reset();
-    } catch (error) {
-      setContactState('error');
-      setContactMessage(error instanceof Error ? error.message : 'No fue posible enviar la solicitud.');
-    }
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    setContactState('success');
+    setContactMessage('Se abrió WhatsApp con tu consulta. Revísala y envíala desde esa aplicación.');
   }
 
   return (
@@ -291,7 +279,8 @@ export default function App() {
                 Dinos qué quieres resolver y qué herramientas usas hoy. Así podemos proponerte un alcance que tenga sentido para tu negocio.
               </p>
               <div className="contact-channels">
-                <a className="button button-primary" href={instagramUrl}>Instagram · @solidbitmx <ArrowIcon /></a>
+                <a className="button button-primary" href="https://wa.me/526623492970" target="_blank" rel="noreferrer">WhatsApp · 662 349 2970 <ArrowIcon /></a>
+                <a className="button button-secondary" href={instagramUrl} target="_blank" rel="noreferrer">Instagram · @solidbitmx</a>
                 <a className="button button-secondary" href={phoneUrl}>Llamar al {phoneDisplay}</a>
               </div>
             </div>
@@ -316,13 +305,13 @@ export default function App() {
                 <textarea name="message" required minLength={20} maxLength={4000} rows={6} placeholder="Describe el problema, el resultado que buscas y cualquier restricción importante." />
               </label>
               <button className="button button-primary submit-button" type="submit" disabled={contactState === 'sending'}>
-                {contactState === 'sending' ? 'Enviando…' : 'Enviar consulta'}
+                {contactState === 'sending' ? 'Abriendo WhatsApp…' : 'Continuar por WhatsApp'}
                 {contactState !== 'sending' && <ArrowIcon />}
               </button>
               {contactMessage && (
                 <p className={`form-status ${contactState}`} role="status">{contactMessage}</p>
               )}
-              <p className="form-hint">Usaremos tu correo para responder a esta consulta.</p>
+              <p className="form-hint">Al continuar se abrirá WhatsApp con tu mensaje para que lo revises y decidas si enviarlo.</p>
             </form>
           </div>
         </section>
